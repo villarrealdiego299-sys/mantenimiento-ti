@@ -74,6 +74,9 @@
           <button onclick="openModal('modalEmpresa')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
             + Empresa
           </button>
+          <button onclick="openModal('modalDepto')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
+            + Depto
+          </button>
           <button onclick="openModal('modalHorario')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
             Horario y Firmas
           </button>
@@ -112,13 +115,6 @@
               class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64" />
             <select id="deptoFilter" onchange="renderInventario()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
               <option value="TODOS">Todos los departamentos</option>
-              <option value="Recursos Humanos">Recursos Humanos</option>
-              <option value="Producción">Producción</option>
-              <option value="Almacén">Almacén</option>
-              <option value="Calidad">Calidad</option>
-              <option value="Sistemas">Sistemas</option>
-              <option value="Mantenimiento">Mantenimiento</option>
-              <option value="Dirección General">Dirección General</option>
             </select>
           </div>
           <button onclick="openPcModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
@@ -153,7 +149,7 @@
             <p id="calScheduleInfo" class="text-xs text-slate-500"></p>
           </div>
           <div class="flex items-center gap-3 text-xs">
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Realizado / Histórico</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Realizado / Histórico (clic en × para desmarcar)</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Programado</span>
           </div>
         </div>
@@ -168,7 +164,10 @@
             <label class="text-xs font-semibold text-slate-600">Seleccionar equipo:</label>
             <select id="cartaPcSelect" onchange="loadCartaFromPc()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm min-w-[260px]"></select>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="cancelarCarta()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold px-4 py-2 rounded-lg">
+              Cancelar / Volver
+            </button>
             <button onclick="guardarCartaFirmada()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
               Guardar Carta en Carpeta Depto
             </button>
@@ -301,13 +300,6 @@
           </div>
           <select id="carpetaDeptoFilter" onchange="renderCarpetas()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
             <option value="TODOS">Todos los departamentos</option>
-            <option value="Recursos Humanos">Recursos Humanos</option>
-            <option value="Producción">Producción</option>
-            <option value="Almacén">Almacén</option>
-            <option value="Calidad">Calidad</option>
-            <option value="Sistemas">Sistemas</option>
-            <option value="Mantenimiento">Mantenimiento</option>
-            <option value="Dirección General">Dirección General</option>
           </select>
         </div>
         <div id="carpetasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -335,15 +327,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Departamento</label>
-          <select id="pcDepto" onchange="toggleSubencargado()" class="w-full border rounded-lg px-3 py-1.5">
-            <option value="Recursos Humanos">Recursos Humanos</option>
-            <option value="Producción">Producción</option>
-            <option value="Almacén">Almacén</option>
-            <option value="Calidad">Calidad</option>
-            <option value="Sistemas">Sistemas</option>
-            <option value="Mantenimiento">Mantenimiento</option>
-            <option value="Dirección General">Dirección General</option>
-          </select>
+          <select id="pcDepto" onchange="toggleSubencargado()" class="w-full border rounded-lg px-3 py-1.5"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Encargado de Sección (Firma la carta)</label>
@@ -424,6 +408,32 @@
     </div>
   </div>
 
+  <!-- MODAL NUEVO DEPARTAMENTO -->
+  <div id="modalDepto" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold">Agregar Departamento</h3>
+        <button onclick="closeModal('modalDepto')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form id="deptoForm" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nombre del departamento</label>
+          <input id="deptoNombre" type="text" required placeholder="Ej. Compras / Logística / Embarques" class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <input id="deptoPermiteSub" type="checkbox" checked class="rounded" />
+            Permitir campo de sub-encargado / usuario operativo
+          </label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalDepto')" class="px-4 py-2 rounded-lg border">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL HORARIO Y FIRMAS POR DEFECTO -->
   <div id="modalHorario" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
@@ -461,8 +471,8 @@
   <script type="module">
     // =========================================================================
     // NOTA 1 (SDK DE FIREBASE):
-    // Importamos Auth y Firestore desde CDN modular v10.12.2 para que funcione
-    // directo en GitHub Pages sin necesitar instalar paquetes ni usar npm.
+    // Importamos Auth y Firestore desde CDN modular v10.12.2 para funcionar
+    // directo en GitHub Pages sin instalar paquetes.
     // =========================================================================
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -472,8 +482,7 @@
 
     // =========================================================================
     // NOTA 2 (CREDENCIALES firebaseConfig):
-    // Aquí ya van los datos de tu proyecto "mantenimiento-polimeros"[cite: 3].
-    // Si algún día creas otro proyecto en Firebase, solo reemplazas este bloque.
+    // Configurado con los datos de tu proyecto "mantenimiento-polimeros".
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyCtpqTcFcSWR7lrooUJX8wnsZxqITfk2Pk",
@@ -491,15 +500,23 @@
 
     // =========================================================================
     // NOTA 3 (DATOS INICIALES):
-    // Configuración base y los 26 equipos de Polímeros Tapatíos (Calle 3).
-    // Se cargan automáticamente a Firestore la primera vez que inicies sesión
-    // si la base de datos aún está vacía.
+    // Incluye empresas, departamentos (Almacén y Calidad sin sub-encargado),
+    // horario laboral, firmas por defecto y los 26 equipos de Calle 3.
     // =========================================================================
     const INITIAL_CONFIG = {
       empresas: [
         { nombre: "Polímeros Tapatíos", ubicacion: "Calle 3" },
         { nombre: "Álamo", ubicacion: "Planta Álamo" },
         { nombre: "Corporativo", ubicacion: "Oficinas Corporativas" }
+      ],
+      departamentos: [
+        { nombre: "Recursos Humanos", permiteSub: true },
+        { nombre: "Producción", permiteSub: true },
+        { nombre: "Almacén", permiteSub: false },
+        { nombre: "Calidad", permiteSub: false },
+        { nombre: "Sistemas", permiteSub: true },
+        { nombre: "Mantenimiento", permiteSub: true },
+        { nombre: "Dirección General", permiteSub: true }
       ],
       horaInicio: "09:00",
       horaFin: "14:00",
@@ -548,10 +565,6 @@
 
     // =========================================================================
     // NOTA 4 (AUTENTICACIÓN Y SINCRONIZACIÓN EN TIEMPO REAL):
-    // - En Firebase Console -> Authentication -> Sign-in method, debes habilitar
-    //   "Correo electrónico/contraseña" y crear tu usuario ahí.
-    // - onSnapshot mantiene escuchando Firestore: cualquier cambio en tu PC
-    //   o teléfono se refleja de inmediato en todos los dispositivos abiertos.
     // =========================================================================
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -605,7 +618,6 @@
       unsubConfig = onSnapshot(doc(db, "config", "general"), (snap) => {
         if (snap.exists()) {
           state.config = { ...INITIAL_CONFIG, ...snap.data() };
-          renderEmpresasSelect();
           renderAll();
         }
       });
@@ -619,6 +631,19 @@
         state.cartas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderCarpetas();
       });
+    }
+
+    function getDeptosList() {
+      const list = Array.isArray(state.config.departamentos) && state.config.departamentos.length
+        ? state.config.departamentos
+        : INITIAL_CONFIG.departamentos;
+      return list.map((d) => typeof d === "string" ? { nombre: d, permiteSub: !["Almacén", "Calidad"].includes(d) } : d);
+    }
+
+    function permiteSubencargado(deptoNombre) {
+      if (deptoNombre === "Almacén" || deptoNombre === "Calidad") return false;
+      const found = getDeptosList().find((d) => d.nombre === deptoNombre);
+      return found ? found.permiteSub !== false : true;
     }
 
     // =========================================================================
@@ -649,6 +674,7 @@
     // =========================================================================
     function renderAll() {
       renderEmpresasSelect();
+      renderDeptosSelects();
       renderInventario();
       renderCalendario();
       renderCartaSelect();
@@ -667,7 +693,30 @@
       filterSel.onchange = () => renderAll();
 
       const pcEmpSel = document.getElementById("pcEmpresa");
+      const prevEmp = pcEmpSel.value;
       pcEmpSel.innerHTML = state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
+      if (prevEmp && [...pcEmpSel.options].some((o) => o.value === prevEmp)) pcEmpSel.value = prevEmp;
+    }
+
+    function renderDeptosSelects() {
+      const deptos = getDeptosList();
+
+      const filterSel = document.getElementById("deptoFilter");
+      const prevFilter = filterSel.value;
+      filterSel.innerHTML = `<option value="TODOS">Todos los departamentos</option>` +
+        deptos.map((d) => `<option value="${d.nombre}">${d.nombre}</option>`).join("");
+      if (prevFilter && [...filterSel.options].some((o) => o.value === prevFilter)) filterSel.value = prevFilter;
+
+      const pcDeptoSel = document.getElementById("pcDepto");
+      const prevPcDepto = pcDeptoSel.value;
+      pcDeptoSel.innerHTML = deptos.map((d) => `<option value="${d.nombre}">${d.nombre}</option>`).join("");
+      if (prevPcDepto && [...pcDeptoSel.options].some((o) => o.value === prevPcDepto)) pcDeptoSel.value = prevPcDepto;
+
+      const carpSel = document.getElementById("carpetaDeptoFilter");
+      const prevCarp = carpSel.value;
+      carpSel.innerHTML = `<option value="TODOS">Todos los departamentos</option>` +
+        deptos.map((d) => `<option value="${d.nombre}">${d.nombre}</option>`).join("");
+      if (prevCarp && [...carpSel.options].some((o) => o.value === prevCarp)) carpSel.value = prevCarp;
     }
 
     window.syncUbicacionConEmpresa = () => {
@@ -679,7 +728,7 @@
     window.toggleSubencargado = () => {
       const depto = document.getElementById("pcDepto").value;
       const box = document.getElementById("subencargadoBox");
-      if (depto === "Almacén" || depto === "Calidad") {
+      if (!permiteSubencargado(depto)) {
         box.classList.add("hidden");
         document.getElementById("pcSubencargado").value = "";
       } else {
@@ -713,7 +762,7 @@
       const list = getFilteredPcs();
       tbody.innerHTML = list.map((pc) => {
         const prox = getNextMaintenanceDate(pc);
-        const subTxt = (pc.depto === "Almacén" || pc.depto === "Calidad")
+        const subTxt = !permiteSubencargado(pc.depto)
           ? "<span class='text-slate-400 italic'>No aplica</span>"
           : (pc.subencargado || "<span class='text-slate-400'>—</span>");
 
@@ -745,7 +794,10 @@
       container.innerHTML = list.map((pc) => {
         const prox = getNextMaintenanceDate(pc);
         const histBadges = (pc.historial || []).map((f) =>
-          `<span class="inline-block text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mr-1 mb-1">✓ ${f}</span>`
+          `<span class="inline-flex items-center gap-1 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mr-1 mb-1">
+            <span>✓ ${f}</span>
+            <button type="button" onclick="quitarHistorialMantenimiento('${pc.id}', '${f}')" title="Desmarcar mantenimiento" class="text-emerald-900 hover:text-rose-600 font-bold leading-none ml-0.5">&times;</button>
+          </span>`
         ).join("");
 
         return `
@@ -788,6 +840,14 @@
       irACarta(pcId, fechaProg);
     };
 
+    window.quitarHistorialMantenimiento = async (pcId, fechaQuitar) => {
+      const pc = state.pcs.find((x) => x.id === pcId);
+      if (!pc) return;
+      if (!confirm(`¿Quitar el registro de mantenimiento realizado del ${fechaQuitar} para ${pc.encargado}?`)) return;
+      const nuevoHistorial = (pc.historial || []).filter((f) => f !== fechaQuitar);
+      await setDoc(doc(db, "pcs", pcId), { ...pc, historial: nuevoHistorial }, { merge: true });
+    };
+
     // =========================================================================
     // CARTA DE MANTENIMIENTO Y FIRMAS DIGITALES
     // =========================================================================
@@ -808,6 +868,18 @@
       loadCartaFromPc(fechaOverride);
     };
 
+    window.cancelarCarta = () => {
+      document.querySelectorAll(".est-ini, .act-hw, .act-sw, .est-fin, #estIniOtroChk").forEach((el) => {
+        el.checked = false;
+      });
+      document.getElementById("estIniOtroTxt").value = "";
+      document.getElementById("cartaObsIniciales").value = "";
+      document.getElementById("cartaObsFinal").value = "";
+      document.getElementById("cartaObsGenerales").value = "";
+      ["sigColaborador", "sigRealizado", "sigVoBo"].forEach((id) => clearSig(id));
+      switchTab("calendario");
+    };
+
     window.loadCartaFromPc = (fechaOverride = null) => {
       const pcId = document.getElementById("cartaPcSelect").value;
       const pc = state.pcs.find((x) => x.id === pcId);
@@ -821,7 +893,7 @@
       document.getElementById("cartaEncargado").textContent = pc.encargado;
       document.getElementById("cartaPuestoEncargado").textContent = pc.puestoEncargado;
       document.getElementById("cartaSubencargado").textContent =
-        (pc.depto === "Almacén" || pc.depto === "Calidad") ? "No aplica en este departamento" : (pc.subencargado || "Mismo encargado");
+        !permiteSubencargado(pc.depto) ? "No aplica en este departamento" : (pc.subencargado || "Mismo encargado");
       document.getElementById("cartaDepto").textContent = pc.depto;
 
       document.getElementById("cartaTipo").textContent = pc.tipo;
@@ -971,7 +1043,7 @@
     };
 
     // =========================================================================
-    // MODALES Y FORMULARIOS (PC, EMPRESA, HORARIO/FIRMAS)
+    // MODALES Y FORMULARIOS (PC, EMPRESA, DEPARTAMENTO, HORARIO/FIRMAS)
     // =========================================================================
     window.openModal = (id) => {
       if (id === "modalHorario") {
@@ -993,6 +1065,7 @@
 
     window.openPcModal = (pcId = null) => {
       renderEmpresasSelect();
+      renderDeptosSelects();
       document.getElementById("pcForm").reset();
       if (pcId) {
         const pc = state.pcs.find((x) => x.id === pcId);
@@ -1038,7 +1111,7 @@
         depto,
         encargado: document.getElementById("pcEncargado").value.trim(),
         puestoEncargado: document.getElementById("pcPuestoEncargado").value.trim(),
-        subencargado: (depto === "Almacén" || depto === "Calidad") ? "" : document.getElementById("pcSubencargado").value.trim(),
+        subencargado: !permiteSubencargado(depto) ? "" : document.getElementById("pcSubencargado").value.trim(),
         tipo: document.getElementById("pcTipo").value.trim(),
         marca: document.getElementById("pcMarca").value.trim(),
         modelo: document.getElementById("pcModelo").value.trim(),
@@ -1067,6 +1140,20 @@
       await setDoc(doc(db, "config", "general"), { ...state.config, empresas }, { merge: true });
       e.target.reset();
       closeModal("modalEmpresa");
+    });
+
+    document.getElementById("deptoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("deptoNombre").value.trim();
+      const permiteSub = document.getElementById("deptoPermiteSub").checked;
+      const actuales = getDeptosList();
+      if (!actuales.some((d) => d.nombre.toLowerCase() === nombre.toLowerCase())) {
+        actuales.push({ nombre, permiteSub });
+        await setDoc(doc(db, "config", "general"), { ...state.config, departamentos: actuales }, { merge: true });
+      }
+      e.target.reset();
+      document.getElementById("deptoPermiteSub").checked = true;
+      closeModal("modalDepto");
     });
 
     document.getElementById("horarioForm").addEventListener("submit", async (e) => {
