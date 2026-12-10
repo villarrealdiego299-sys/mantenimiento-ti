@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Mantenimiento TI y Inventario — Sincronizado</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+    .sig-pad {
+      touch-action: none;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 0.5rem;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- PANTALLA DE LOGIN (FIREBASE AUTH) -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-6">
+      <div class="mb-5">
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">
+          Polímeros Tapatíos · Álamo · Corporativo
+        </span>
+        <h1 class="text-xl font-bold text-slate-900 mt-2">Acceso al Sistema de Mantenimiento TI</h1>
+        <p class="text-sm text-slate-500 mt-1">Inicia sesión con tu cuenta autorizada para sincronizar en tiempo real en todos tus dispositivos.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
+          <input id="loginEmail" type="email" required placeholder="sistemas@empresa.com"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="authError" class="text-xs text-red-600 hidden"></p>
+        <button type="submit" id="loginBtn"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Entrar y Sincronizar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="appScreen" class="hidden">
+    <!-- Barra superior -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow no-print">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight">Mantenimiento TI &amp; Inventario</h1>
+            <span id="syncBadge" class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+              ● Nube activa
+            </span>
+          </div>
+          <p id="headerMeta" class="text-xs text-slate-400"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="empresaFilter" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="TODAS">Todas las empresas</option>
+          </select>
+          <button onclick="openModal('modalEmpresa')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
+            + Empresa
+          </button>
+          <button onclick="openModal('modalHorario')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
+            Horario y Firmas
+          </button>
+          <button onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg font-medium">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación por pestañas -->
+      <div class="bg-slate-800 border-t border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto text-sm">
+          <button data-tab="inventario" onclick="switchTab('inventario')" class="tab-btn py-2.5 px-4 border-b-2 border-blue-400 text-white font-medium whitespace-nowrap">
+            Inventario PCs
+          </button>
+          <button data-tab="calendario" onclick="switchTab('calendario')" class="tab-btn py-2.5 px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+            Calendario Mantenimientos
+          </button>
+          <button data-tab="carta" onclick="switchTab('carta')" class="tab-btn py-2.5 px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+            Carta y Firma Digital
+          </button>
+          <button data-tab="carpetas" onclick="switchTab('carpetas')" class="tab-btn py-2.5 px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+            Carpetas por Departamento
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 space-y-6">
+
+      <!-- PESTAÑA 1: INVENTARIO -->
+      <section id="tab-inventario" class="tab-panel space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="searchInput" oninput="renderInventario()" type="text" placeholder="Buscar usuario, equipo, SO, depto..."
+              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64" />
+            <select id="deptoFilter" onchange="renderInventario()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+              <option value="TODOS">Todos los departamentos</option>
+              <option value="Recursos Humanos">Recursos Humanos</option>
+              <option value="Producción">Producción</option>
+              <option value="Almacén">Almacén</option>
+              <option value="Calidad">Calidad</option>
+              <option value="Sistemas">Sistemas</option>
+              <option value="Mantenimiento">Mantenimiento</option>
+              <option value="Dirección General">Dirección General</option>
+            </select>
+          </div>
+          <button onclick="openPcModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            + Agregar Equipo
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+              <tr>
+                <th class="p-3">Empresa / Sede</th>
+                <th class="p-3">Usuario / Sub-encargado</th>
+                <th class="p-3">Encargado (Firma)</th>
+                <th class="p-3">Depto</th>
+                <th class="p-3">Equipo / Marca / SO</th>
+                <th class="p-3">Estado / Nuevo</th>
+                <th class="p-3">Próx. Mant.</th>
+                <th class="p-3 no-print">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventarioBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 2: CALENDARIO -->
+      <section id="tab-calendario" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900">Calendario Automático de Mantenimientos</h2>
+            <p id="calScheduleInfo" class="text-xs text-slate-500"></p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Realizado / Histórico</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Programado</span>
+          </div>
+        </div>
+
+        <div id="calendarioList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- PESTAÑA 3: CARTA Y FIRMA DIGITAL -->
+      <section id="tab-carta" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600">Seleccionar equipo:</label>
+            <select id="cartaPcSelect" onchange="loadCartaFromPc()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm min-w-[260px]"></select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="guardarCartaFirmada()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+              Guardar Carta en Carpeta Depto
+            </button>
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+              Imprimir / PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="cartaContainer" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 print-sheet space-y-5">
+          <div class="border-b pb-4 flex flex-wrap justify-between items-start gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">CARTA DE MANTENIMIENTO PREVENTIVO DE EQUIPO DE CÓMPUTO</h2>
+              <p id="cartaEmpresaUbicacion" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <div class="text-right text-sm">
+              <div><strong>Fecha de servicio:</strong> <span id="cartaFecha"></span></div>
+              <div><strong>Horario asignado:</strong> <span id="cartaHorario"></span></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+              <h3 class="font-bold text-slate-800 mb-2">Datos del Colaborador Responsable</h3>
+              <p><strong>Encargado que firma:</strong> <span id="cartaEncargado"></span></p>
+              <p><strong>Puesto del encargado:</strong> <span id="cartaPuestoEncargado"></span></p>
+              <p><strong>Usuario / Sub-encargado:</strong> <span id="cartaSubencargado"></span></p>
+              <p><strong>Departamento:</strong> <span id="cartaDepto"></span></p>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+              <h3 class="font-bold text-slate-800 mb-2">Datos del Equipo</h3>
+              <p><strong>Tipo de equipo:</strong> <span id="cartaTipo"></span></p>
+              <p><strong>Marca:</strong> <span id="cartaMarca"></span></p>
+              <p><strong>Modelo / Procesador:</strong> <span id="cartaModelo"></span></p>
+              <p><strong>Sistema Operativo:</strong> <span id="cartaSO"></span></p>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <label class="font-bold text-slate-800 block">Observaciones sobre el estado del equipo al momento de la entrega (editable):</label>
+            <textarea id="cartaObsEntrega" rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2">
+              <h3 class="font-bold text-slate-800">Estado Inicial del Equipo</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-2"><input type="checkbox" class="est-ini" value="Funcional" /> Funcional</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="est-ini" value="Lentitud leve" /> Lentitud leve</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="est-ini" value="Exceso de polvo" /> Exceso de polvo</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="estIniOtroChk" value="Otro" /> Otro</label>
+              </div>
+              <input id="estIniOtroTxt" type="text" placeholder="Especificar 'Otro'..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Observaciones iniciales:</label>
+                <textarea id="cartaObsIniciales" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-xs"></textarea>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2">
+              <h3 class="font-bold text-slate-800">Estado Final del Equipo</h3>
+              <div class="space-y-1.5">
+                <label class="flex items-center gap-2"><input type="checkbox" class="est-fin" value="Equipo funcional" /> Equipo funcional</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="est-fin" value="Rendimiento mejorado" /> Rendimiento mejorado</label>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Observaciones de estado final:</label>
+                <textarea id="cartaObsFinal" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-xs"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5">
+              <h3 class="font-bold text-slate-800">Actividades Realizadas — Hardware</h3>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Limpieza interna" /> Limpieza interna</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Limpieza externa" /> Limpieza externa</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Limpieza de periféricos" /> Limpieza de periféricos</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Revisión de conexiones" /> Revisión de conexiones</label>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5">
+              <h3 class="font-bold text-slate-800">Actividades Realizadas — Software</h3>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Eliminación de archivos temporales" /> Eliminación de archivos temporales</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Actualización del sistema operativo" /> Actualización del sistema operativo</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Actualización de antivirus" /> Actualización de antivirus</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Análisis antivirus" /> Análisis antivirus</label>
+              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Optimización del sistema" /> Optimización del sistema</label>
+            </div>
+          </div>
+
+          <div class="space-y-1 text-sm">
+            <label class="font-bold text-slate-800 block">Observaciones generales:</label>
+            <textarea id="cartaObsGenerales" rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm"></textarea>
+          </div>
+
+          <!-- Firmas de conformidad -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="border border-slate-200 rounded-lg p-3 text-center space-y-2">
+              <p class="text-xs font-bold text-slate-700">Colaborador (Encargado de Sección)</p>
+              <canvas id="sigColaborador" width="260" height="110" class="sig-pad mx-auto"></canvas>
+              <button type="button" onclick="clearSig('sigColaborador')" class="text-xs text-slate-500 underline no-print">Limpiar firma</button>
+              <p id="firmaColabInfo" class="text-xs text-slate-700 font-medium"></p>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg p-3 text-center space-y-2">
+              <p class="text-xs font-bold text-slate-700">Realizado por</p>
+              <canvas id="sigRealizado" width="260" height="110" class="sig-pad mx-auto"></canvas>
+              <button type="button" onclick="clearSig('sigRealizado')" class="text-xs text-slate-500 underline no-print">Limpiar firma</button>
+              <p id="firmaRealizadoInfo" class="text-xs text-slate-700 font-medium"></p>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg p-3 text-center space-y-2">
+              <p class="text-xs font-bold text-slate-700">Visto Bueno</p>
+              <canvas id="sigVoBo" width="260" height="110" class="sig-pad mx-auto"></canvas>
+              <button type="button" onclick="clearSig('sigVoBo')" class="text-xs text-slate-500 underline no-print">Limpiar firma</button>
+              <p id="firmaVoBoInfo" class="text-xs text-slate-700 font-medium"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 4: CARPETAS POR DEPARTAMENTO -->
+      <section id="tab-carpetas" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900">Cartas Firmadas Guardadas por Departamento</h2>
+            <p class="text-xs text-slate-500">Organizadas automáticamente según el departamento del equipo.</p>
+          </div>
+          <select id="carpetaDeptoFilter" onchange="renderCarpetas()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+            <option value="TODOS">Todos los departamentos</option>
+            <option value="Recursos Humanos">Recursos Humanos</option>
+            <option value="Producción">Producción</option>
+            <option value="Almacén">Almacén</option>
+            <option value="Calidad">Calidad</option>
+            <option value="Sistemas">Sistemas</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Dirección General">Dirección General</option>
+          </select>
+        </div>
+        <div id="carpetasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL AGREGAR / EDITAR PC -->
+  <div id="modalPc" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl my-8">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modalPcTitle" class="text-lg font-bold">Agregar / Editar Equipo</h3>
+        <button onclick="closeModal('modalPc')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form id="pcForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <input type="hidden" id="pcId" />
+        <div>
+          <label class="block text-xs font-semibold mb-1">Empresa</label>
+          <select id="pcEmpresa" onchange="syncUbicacionConEmpresa()" class="w-full border rounded-lg px-3 py-1.5"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Ubicación / Sede</label>
+          <input id="pcUbicacion" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Departamento</label>
+          <select id="pcDepto" onchange="toggleSubencargado()" class="w-full border rounded-lg px-3 py-1.5">
+            <option value="Recursos Humanos">Recursos Humanos</option>
+            <option value="Producción">Producción</option>
+            <option value="Almacén">Almacén</option>
+            <option value="Calidad">Calidad</option>
+            <option value="Sistemas">Sistemas</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Dirección General">Dirección General</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Encargado de Sección (Firma la carta)</label>
+          <input id="pcEncargado" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Puesto del Encargado</label>
+          <input id="pcPuestoEncargado" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div id="subencargadoBox">
+          <label class="block text-xs font-semibold mb-1">Sub-encargado / Usuario que opera la PC</label>
+          <input id="pcSubencargado" type="text" class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tipo de equipo</label>
+          <input id="pcTipo" type="text" required placeholder="LAPTOP / PC / Mini PC" class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Marca</label>
+          <input id="pcMarca" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Modelo / Procesador</label>
+          <input id="pcModelo" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Sistema Operativo</label>
+          <input id="pcSO" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">¿Es equipo nuevo?</label>
+          <select id="pcEsNuevo" onchange="togglePeriodoNuevo()" class="w-full border rounded-lg px-3 py-1.5">
+            <option value="no">No (Mantenimiento cada 6 meses)</option>
+            <option value="si">Sí (Primer mantenimiento entre 6 y 12 meses)</option>
+          </select>
+        </div>
+        <div id="periodoNuevoBox" class="hidden">
+          <label class="block text-xs font-semibold mb-1">Meses para 1er mantenimiento (6 a 12)</label>
+          <input id="pcMesesNuevo" type="number" min="6" max="12" value="6" class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Fecha base / último o inicio</label>
+          <input id="pcFechaBase" type="date" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Observaciones del equipo</label>
+          <input id="pcObs" type="text" class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeModal('modalPc')" class="px-4 py-2 rounded-lg border text-sm">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold text-sm">Guardar en Nube</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVA EMPRESA -->
+  <div id="modalEmpresa" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold">Agregar Empresa y Ubicación</h3>
+        <button onclick="closeModal('modalEmpresa')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form id="empresaForm" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nombre de la empresa</label>
+          <input id="empNombre" type="text" required placeholder="Ej. Planta Norte" class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Ubicación / Sede</label>
+          <input id="empUbicacion" type="text" required placeholder="Ej. Av. Vallarta #123" class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalEmpresa')" class="px-4 py-2 rounded-lg border">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL HORARIO Y FIRMAS POR DEFECTO -->
+  <div id="modalHorario" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold">Horario de Servicio y Firmas Predeterminadas</h3>
+        <button onclick="closeModal('modalHorario')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form id="horarioForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Hora inicio</label>
+            <input id="cfgHoraInicio" type="time" required class="w-full border rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Hora fin</label>
+            <input id="cfgHoraFin" type="time" required class="w-full border rounded-lg px-3 py-1.5" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Realizado por (Nombre y puesto)</label>
+          <input id="cfgRealizadoPor" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Visto Bueno (Nombre y puesto)</label>
+          <input id="cfgVoBo" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalHorario')" class="px-4 py-2 rounded-lg border">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    // =========================================================================
+    // NOTA 1 (SDK DE FIREBASE):
+    // Importamos Auth y Firestore desde CDN modular v10.12.2 para que funcione
+    // directo en GitHub Pages sin necesitar instalar paquetes ni usar npm.
+    // =========================================================================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // NOTA 2 (CREDENCIALES firebaseConfig):
+    // Aquí ya van los datos de tu proyecto "mantenimiento-polimeros"[cite: 3].
+    // Si algún día creas otro proyecto en Firebase, solo reemplazas este bloque.
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCtpqTcFcSWR7lrooUJX8wnsZxqITfk2Pk",
+      authDomain: "mantenimiento-polimeros.firebaseapp.com",
+      projectId: "mantenimiento-polimeros",
+      storageBucket: "mantenimiento-polimeros.firebasestorage.app",
+      messagingSenderId: "524141253591",
+      appId: "1:524141253591:web:c5c7f35b99b6ae3feef192",
+      measurementId: "G-7DP5HSJD7T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // =========================================================================
+    // NOTA 3 (DATOS INICIALES):
+    // Configuración base y los 26 equipos de Polímeros Tapatíos (Calle 3).
+    // Se cargan automáticamente a Firestore la primera vez que inicies sesión
+    // si la base de datos aún está vacía.
+    // =========================================================================
+    const INITIAL_CONFIG = {
+      empresas: [
+        { nombre: "Polímeros Tapatíos", ubicacion: "Calle 3" },
+        { nombre: "Álamo", ubicacion: "Planta Álamo" },
+        { nombre: "Corporativo", ubicacion: "Oficinas Corporativas" }
+      ],
+      horaInicio: "09:00",
+      horaFin: "14:00",
+      realizadoPor: "Diego Salvador Villarreal López — Becario de Sistemas",
+      vistoBueno: "Oswaldo Javier Aldrete Sustayta — Gerente de Tecnologías de la Información"
+    };
+
+    const INITIAL_PCS = [
+      { id: "pc-1", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "13th Gen Intel Core i7-13620H", so: "Windows 11 Version 24h2", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-05", obs: "", historial: ["2026-01-05"] },
+      { id: "pc-2", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Jennifer Esmeralda Aviña Miramontes (Coordinadora de Recursos Humanos)", tipo: "PC", marca: "Biostar", modelo: "AMD PRO A4-3350B APU with Radeon R4 Graphics", so: "Windows 10 Version 22h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-05", obs: "", historial: ["2026-01-05", "2026-07-06"] },
+      { id: "pc-3", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Jennifer Esmeralda Aviña Miramontes (Coordinadora de Recursos Humanos)", tipo: "LAPTOP", marca: "Asus", modelo: "13th Gen Intel Core i5-13420H", so: "Windows 11 Version 25h2", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-10-26", obs: "", historial: ["2026-10-26"] },
+      { id: "pc-4", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Edgar Garcia Marquez (Generalista de Recursos Humanos)", tipo: "PC", marca: "Actek", modelo: "AMD PRO A4-3350B APU with Radeon R4 Graphics", so: "Windows 10 Version 22h2", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-12", obs: "", historial: ["2026-01-12", "2026-07-13", "2026-10-26"] },
+      { id: "pc-5", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "David Alejandro Salazar Velázquez (Becario de Recursos Humanos)", tipo: "PC", marca: "Actek", modelo: "AMD A8-9600 Radeon R7 3.1 GHz", so: "Windows 10 Version 22h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-12", obs: "", historial: ["2026-01-12", "2026-07-13"] },
+      { id: "pc-6", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Moises Emmanuel Millares Jasso (Auxiliar de Sistemas)", tipo: "Mini PC", marca: "Dell", modelo: "Intel Core i7-14700T", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-7", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Moises Emmanuel Millares Jasso (Auxiliar de Sistemas)", tipo: "LAPTOP", marca: "Dell", modelo: "12th Gen Intel Core i7-12800", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-8", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Diego Salvador Villarreal López (Becario de Sistemas)", tipo: "LAPTOP", marca: "Asus", modelo: "Intel Celeron CPU N3350 @1.10 GHz", so: "Windows 10 Version 22h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-9", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Edgar Javier Alvarez Valle", puestoEncargado: "Ingeniero Junior", subencargado: "", tipo: "LAPTOP", marca: "Dell", modelo: "13th Gen Intel Core i5-1334U", so: "Windows 11 Version 24h2", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "", historial: ["2026-01-26", "2026-07-27"] },
+      { id: "pc-10", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Edgar Javier Alvarez Valle", puestoEncargado: "Ingeniero Junior", subencargado: "", tipo: "Mini PC", marca: "Lenovo", modelo: "AMD Ryzen 5 Pro 8500G w/ Radeon 740M", so: "Windows 11 Version 25H2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "", historial: ["2026-01-26", "2026-07-27"] },
+      { id: "pc-11", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Ingrid Alondra Ponce Moya", puestoEncargado: "Químico de documentación", subencargado: "", tipo: "PC", marca: "Samsung", modelo: "Intel Core i3-4150 CPU @ 3.50 GHz", so: "Windows 10 Version 22h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "Hace sonidos raros (Ventilador)", historial: ["2026-01-26", "2026-07-27"] },
+      { id: "pc-12", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Karla Montserrat Gomez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "PC", marca: "Actek", modelo: "Intel Celeron J4125 CPU @2.00 GHz", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-02", obs: "", historial: ["2026-02-02", "2026-08-03"] },
+      { id: "pc-13", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Karla Montserrat Gomez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "LAPTOP", marca: "Asus", modelo: "11th Gen Intel Core i5-1135G7 @2.40 GHz", so: "Windows 11 Version 25H2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-02", obs: "", historial: ["2026-02-02", "2026-08-03"] },
+      { id: "pc-14", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "", tipo: "PC", marca: "Lenovo", modelo: "13th Gen Intel Core i3-13100", so: "Windows 11 Version 25H2", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-10-26", obs: "", historial: ["2026-10-26"] },
+      { id: "pc-15", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "PC Producción", tipo: "PC", marca: "HP", modelo: "12th Gen Intel Core i3-12100", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-09", obs: "Funciones algo básicas", historial: ["2026-02-09", "2026-08-10"] },
+      { id: "pc-16", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Dirección General", encargado: "Jose Alejandro Pinto Preciado", puestoEncargado: "Director de Operaciones", subencargado: "", tipo: "PC", marca: "Lenovo", modelo: "13th Gen Intel Core i7-13700", so: "Windows 11 Version 25H2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-16", obs: "", historial: ["2026-02-16", "2026-08-17"] },
+      { id: "pc-17", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "HP", modelo: "13th Gen Intel Core i5-13500", so: "Windows 11 Version 25H3", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-16", obs: "", historial: ["2026-02-16", "2026-08-17"] },
+      { id: "pc-18", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "Gigabyte Technology", modelo: "AMD Ryzen 3 3200G with Radeon Vega Graphics", so: "Windows 10 Version 22h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "Equipo Libre / Auxiliar Administrativo", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-19", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Maria Elena Regin Torres", puestoEncargado: "Coordinador de Almacén y Logística", subencargado: "", tipo: "LAPTOP", marca: "Dell", modelo: "13th Gen Intel Core i5-1334U", so: "Windows 11 Version 25h2", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-20", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Maria Elena Regin Torres", puestoEncargado: "Coordinador de Almacén y Logística", subencargado: "", tipo: "PC", marca: "HP", modelo: "12th Gen Intel Core i7-12700", so: "Windows 11 Version 25H2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-21", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "Ensamblada", modelo: "AMD Ryzen 5 5600 with Radeon Graphics", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-03-02", obs: "Auxiliar de Inventarios (Tania Karina Garcia Davila)", historial: ["2026-03-02", "2026-09-07"] },
+      { id: "pc-22", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "Intel Core 7 240H", so: "Windows 11 Version 25H2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "Jefe de Tráfico (Oscar Gabriel Barragan Velazquez)", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-23", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Mantenimiento", encargado: "Silvio Hernandez Morales", puestoEncargado: "Líder de Moldes", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "Intel Core i3-1005G1 CPU @ 1.20 GHz", so: "Windows 11 Version 25H2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "No tiene tornillos", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-24", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "María De La Paz Carolina Alvarez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "LAPTOP", marca: "HP", modelo: "12th Gen Intel Core i5-12350", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "Le dura poco la batería", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-25", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "CAMARAS PRODUCCIÓN", tipo: "PC", marca: "Micro-Star", modelo: "12th Gen Intel Core i3-1215U", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-09", obs: "Cámaras Producción", historial: ["2026-02-09", "2026-08-10"] },
+      { id: "pc-26", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "Mini PC", marca: "Hyundai", modelo: "Intel Celeron N4020 CPU @ 1.10 GHz", so: "Windows 11 Version 25h2", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-03-02", obs: "Cámaras Almacén", historial: ["2026-03-02", "2026-09-07"] }
+    ];
+
+    let state = {
+      config: { ...INITIAL_CONFIG },
+      pcs: [],
+      cartas: []
+    };
+
+    let unsubConfig = null;
+    let unsubPcs = null;
+    let unsubCartas = null;
+
+    // =========================================================================
+    // NOTA 4 (AUTENTICACIÓN Y SINCRONIZACIÓN EN TIEMPO REAL):
+    // - En Firebase Console -> Authentication -> Sign-in method, debes habilitar
+    //   "Correo electrónico/contraseña" y crear tu usuario ahí.
+    // - onSnapshot mantiene escuchando Firestore: cualquier cambio en tu PC
+    //   o teléfono se refleja de inmediato en todos los dispositivos abiertos.
+    // =========================================================================
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("authError");
+      errEl.classList.add("hidden");
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        errEl.textContent = "Error al iniciar sesión: " + err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    window.logoutUser = async () => {
+      if (unsubConfig) unsubConfig();
+      if (unsubPcs) unsubPcs();
+      if (unsubCartas) unsubCartas();
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+        document.getElementById("headerMeta").textContent = `Sesión: ${user.email}`;
+        await seedInitialDataIfEmpty();
+        startRealtimeListeners();
+        initSignaturePads();
+      } else {
+        document.getElementById("appScreen").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+      }
+    });
+
+    async function seedInitialDataIfEmpty() {
+      const pcSnap = await getDocs(collection(db, "pcs"));
+      if (pcSnap.empty) {
+        const batch = writeBatch(db);
+        batch.set(doc(db, "config", "general"), INITIAL_CONFIG);
+        INITIAL_PCS.forEach((pc) => {
+          batch.set(doc(db, "pcs", pc.id), pc);
+        });
+        await batch.commit();
+      }
+    }
+
+    function startRealtimeListeners() {
+      unsubConfig = onSnapshot(doc(db, "config", "general"), (snap) => {
+        if (snap.exists()) {
+          state.config = { ...INITIAL_CONFIG, ...snap.data() };
+          renderEmpresasSelect();
+          renderAll();
+        }
+      });
+
+      unsubPcs = onSnapshot(collection(db, "pcs"), (snap) => {
+        state.pcs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+
+      unsubCartas = onSnapshot(collection(db, "cartas"), (snap) => {
+        state.cartas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderCarpetas();
+      });
+    }
+
+    // =========================================================================
+    // LÓGICA DE FECHAS Y MANTENIMIENTOS AUTOMÁTICOS
+    // =========================================================================
+    function addMonthsISO(dateStr, monthsToAdd) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, (m - 1) + Number(monthsToAdd), d);
+      const yyyy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getNextMaintenanceDate(pc) {
+      const hist = Array.isArray(pc.historial) && pc.historial.length ? [...pc.historial].sort() : [pc.fechaBase || "2026-01-01"];
+      const lastDate = hist[hist.length - 1];
+      if (pc.esNuevo && hist.length === 1) {
+        const meses = Math.min(12, Math.max(6, Number(pc.mesesNuevo || 6)));
+        return addMonthsISO(pc.fechaBase || lastDate, meses);
+      }
+      return addMonthsISO(lastDate, 6);
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE UI
+    // =========================================================================
+    function renderAll() {
+      renderEmpresasSelect();
+      renderInventario();
+      renderCalendario();
+      renderCartaSelect();
+      renderCarpetas();
+      updateFirmaLabels();
+    }
+
+    function renderEmpresasSelect() {
+      const filterSel = document.getElementById("empresaFilter");
+      const currentFilter = filterSel.value;
+      filterSel.innerHTML = `<option value="TODAS">Todas las empresas</option>` +
+        state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre} (${e.ubicacion})</option>`).join("");
+      if ([...filterSel.options].some((o) => o.value === currentFilter)) {
+        filterSel.value = currentFilter;
+      }
+      filterSel.onchange = () => renderAll();
+
+      const pcEmpSel = document.getElementById("pcEmpresa");
+      pcEmpSel.innerHTML = state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
+    }
+
+    window.syncUbicacionConEmpresa = () => {
+      const empName = document.getElementById("pcEmpresa").value;
+      const found = state.config.empresas.find((e) => e.nombre === empName);
+      if (found) document.getElementById("pcUbicacion").value = found.ubicacion;
+    };
+
+    window.toggleSubencargado = () => {
+      const depto = document.getElementById("pcDepto").value;
+      const box = document.getElementById("subencargadoBox");
+      if (depto === "Almacén" || depto === "Calidad") {
+        box.classList.add("hidden");
+        document.getElementById("pcSubencargado").value = "";
+      } else {
+        box.classList.remove("hidden");
+      }
+    };
+
+    window.togglePeriodoNuevo = () => {
+      const esNuevo = document.getElementById("pcEsNuevo").value === "si";
+      document.getElementById("periodoNuevoBox").classList.toggle("hidden", !esNuevo);
+    };
+
+    function getFilteredPcs() {
+      const emp = document.getElementById("empresaFilter").value;
+      const depto = document.getElementById("deptoFilter").value;
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+
+      return state.pcs.filter((pc) => {
+        if (emp !== "TODAS" && pc.empresa !== emp) return false;
+        if (depto !== "TODOS" && pc.depto !== depto) return false;
+        if (!q) return true;
+        return [
+          pc.empresa, pc.ubicacion, pc.depto, pc.encargado,
+          pc.subencargado, pc.tipo, pc.marca, pc.modelo, pc.so, pc.obs
+        ].some((v) => String(v || "").toLowerCase().includes(q));
+      });
+    }
+
+    window.renderInventario = () => {
+      const tbody = document.getElementById("inventarioBody");
+      const list = getFilteredPcs();
+      tbody.innerHTML = list.map((pc) => {
+        const prox = getNextMaintenanceDate(pc);
+        const subTxt = (pc.depto === "Almacén" || pc.depto === "Calidad")
+          ? "<span class='text-slate-400 italic'>No aplica</span>"
+          : (pc.subencargado || "<span class='text-slate-400'>—</span>");
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-medium">${pc.empresa}<br><span class="text-slate-500">${pc.ubicacion}</span></td>
+            <td class="p-3">${subTxt}</td>
+            <td class="p-3 font-semibold text-slate-900">${pc.encargado}<br><span class="text-slate-500 font-normal">${pc.puestoEncargado}</span></td>
+            <td class="p-3"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-medium">${pc.depto}</span></td>
+            <td class="p-3"><strong>${pc.tipo}</strong> · ${pc.marca} ${pc.modelo}<br><span class="text-slate-500">${pc.so}</span></td>
+            <td class="p-3">${pc.esNuevo ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Nuevo (${pc.mesesNuevo || 6}m)</span>` : `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded">6 meses</span>`}</td>
+            <td class="p-3 font-mono">${prox}<br><span class="text-slate-500">${state.config.horaInicio}–${state.config.horaFin}</span></td>
+            <td class="p-3 no-print space-y-1">
+              <button onclick="openPcModal('${pc.id}')" class="block text-blue-600 hover:underline font-medium">Editar</button>
+              <button onclick="irACarta('${pc.id}')" class="block text-emerald-700 hover:underline font-medium">Carta / Firmar</button>
+              <button onclick="deletePc('${pc.id}')" class="block text-rose-600 hover:underline">Eliminar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.renderCalendario = () => {
+      document.getElementById("calScheduleInfo").textContent =
+        `Horario laboral configurado: ${state.config.horaInicio} a ${state.config.horaFin} · Equipos nuevos: 6 a 12 meses · Regulares: cada 6 meses.`;
+
+      const container = document.getElementById("calendarioList");
+      const list = getFilteredPcs();
+      container.innerHTML = list.map((pc) => {
+        const prox = getNextMaintenanceDate(pc);
+        const histBadges = (pc.historial || []).map((f) =>
+          `<span class="inline-block text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mr-1 mb-1">✓ ${f}</span>`
+        ).join("");
+
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-xs font-semibold text-blue-700">${pc.empresa} (${pc.ubicacion}) · ${pc.depto}</span>
+                <h3 class="font-bold text-slate-900 text-sm">${pc.encargado}</h3>
+                ${pc.subencargado ? `<p class="text-xs text-slate-500">Opera: ${pc.subencargado}</p>` : ""}
+              </div>
+              <span class="text-xs bg-slate-100 px-2 py-0.5 rounded font-medium">${pc.tipo}</span>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs">
+              <div class="font-semibold text-amber-900">Próximo mantenimiento programado:</div>
+              <div class="text-amber-800 font-mono mt-0.5">${prox} · ${state.config.horaInicio} – ${state.config.horaFin}</div>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold text-slate-600 mb-1">Historial realizado:</div>
+              <div>${histBadges || "<span class='text-xs text-slate-400'>Sin registros previos</span>"}</div>
+            </div>
+
+            <div class="pt-2 flex gap-2">
+              <button onclick="completarMantenimiento('${pc.id}', '${prox}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-1.5 rounded-lg">
+                Marcar Realizado y Firmar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.completarMantenimiento = async (pcId, fechaProg) => {
+      const pc = state.pcs.find((x) => x.id === pcId);
+      if (!pc) return;
+      const hist = Array.isArray(pc.historial) ? [...pc.historial] : [];
+      if (!hist.includes(fechaProg)) hist.push(fechaProg);
+      await setDoc(doc(db, "pcs", pcId), { ...pc, historial: hist }, { merge: true });
+      irACarta(pcId, fechaProg);
+    };
+
+    // =========================================================================
+    // CARTA DE MANTENIMIENTO Y FIRMAS DIGITALES
+    // =========================================================================
+    function renderCartaSelect() {
+      const sel = document.getElementById("cartaPcSelect");
+      const prev = sel.value;
+      sel.innerHTML = state.pcs.map((pc) =>
+        `<option value="${pc.id}">${pc.encargado} — ${pc.tipo} (${pc.depto} / ${pc.empresa})</option>`
+      ).join("");
+      if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      loadCartaFromPc();
+    }
+
+    window.irACarta = (pcId, fechaOverride = null) => {
+      switchTab("carta");
+      const sel = document.getElementById("cartaPcSelect");
+      sel.value = pcId;
+      loadCartaFromPc(fechaOverride);
+    };
+
+    window.loadCartaFromPc = (fechaOverride = null) => {
+      const pcId = document.getElementById("cartaPcSelect").value;
+      const pc = state.pcs.find((x) => x.id === pcId);
+      if (!pc) return;
+
+      const fecha = fechaOverride || getNextMaintenanceDate(pc);
+      document.getElementById("cartaEmpresaUbicacion").textContent = `Empresa: ${pc.empresa} — Ubicación: ${pc.ubicacion}`;
+      document.getElementById("cartaFecha").textContent = fecha;
+      document.getElementById("cartaHorario").textContent = `${state.config.horaInicio} a ${state.config.horaFin}`;
+
+      document.getElementById("cartaEncargado").textContent = pc.encargado;
+      document.getElementById("cartaPuestoEncargado").textContent = pc.puestoEncargado;
+      document.getElementById("cartaSubencargado").textContent =
+        (pc.depto === "Almacén" || pc.depto === "Calidad") ? "No aplica en este departamento" : (pc.subencargado || "Mismo encargado");
+      document.getElementById("cartaDepto").textContent = pc.depto;
+
+      document.getElementById("cartaTipo").textContent = pc.tipo;
+      document.getElementById("cartaMarca").textContent = pc.marca;
+      document.getElementById("cartaModelo").textContent = pc.modelo;
+      document.getElementById("cartaSO").textContent = pc.so;
+      document.getElementById("cartaObsEntrega").value = pc.obs || "";
+      updateFirmaLabels(pc);
+    };
+
+    function updateFirmaLabels(pc = null) {
+      const selectedPc = pc || state.pcs.find((x) => x.id === document.getElementById("cartaPcSelect").value);
+      document.getElementById("firmaColabInfo").textContent = selectedPc
+        ? `${selectedPc.encargado} — ${selectedPc.puestoEncargado}`
+        : "";
+      document.getElementById("firmaRealizadoInfo").textContent = state.config.realizadoPor;
+      document.getElementById("firmaVoBoInfo").textContent = state.config.vistoBueno;
+    }
+
+    const sigPads = {};
+    function initSignaturePads() {
+      ["sigColaborador", "sigRealizado", "sigVoBo"].forEach((id) => {
+        const canvas = document.getElementById(id);
+        if (!canvas || sigPads[id]) return;
+        const ctx = canvas.getContext("2d");
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+
+        let drawing = false;
+        const getPos = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          return { x: clientX - rect.left, y: clientY - rect.top };
+        };
+
+        const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+        const move = (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+        const end = () => { drawing = false; };
+
+        canvas.addEventListener("mousedown", start);
+        canvas.addEventListener("mousemove", move);
+        window.addEventListener("mouseup", end);
+        canvas.addEventListener("touchstart", start, { passive: false });
+        canvas.addEventListener("touchmove", move, { passive: false });
+        window.addEventListener("touchend", end);
+
+        sigPads[id] = canvas;
+      });
+    }
+
+    window.clearSig = (id) => {
+      const c = sigPads[id];
+      if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    };
+
+    window.guardarCartaFirmada = async () => {
+      const pcId = document.getElementById("cartaPcSelect").value;
+      const pc = state.pcs.find((x) => x.id === pcId);
+      if (!pc) return;
+
+      const estInicial = [...document.querySelectorAll(".est-ini:checked")].map((i) => i.value);
+      if (document.getElementById("estIniOtroChk").checked) {
+        estInicial.push("Otro: " + (document.getElementById("estIniOtroTxt").value || ""));
+      }
+      const hw = [...document.querySelectorAll(".act-hw:checked")].map((i) => i.value);
+      const sw = [...document.querySelectorAll(".act-sw:checked")].map((i) => i.value);
+      const estFinal = [...document.querySelectorAll(".est-fin:checked")].map((i) => i.value);
+
+      const cartaId = `carta-${Date.now()}`;
+      const record = {
+        id: cartaId,
+        pcId: pc.id,
+        empresa: pc.empresa,
+        ubicacion: pc.ubicacion,
+        departamento: pc.depto,
+        fechaServicio: document.getElementById("cartaFecha").textContent,
+        horario: document.getElementById("cartaHorario").textContent,
+        encargado: pc.encargado,
+        puestoEncargado: pc.puestoEncargado,
+        subencargado: pc.subencargado || "",
+        equipo: `${pc.tipo} · ${pc.marca} ${pc.modelo} (${pc.so})`,
+        obsEntrega: document.getElementById("cartaObsEntrega").value,
+        estadoInicial: estInicial,
+        obsIniciales: document.getElementById("cartaObsIniciales").value,
+        hardware: hw,
+        software: sw,
+        estadoFinal: estFinal,
+        obsFinal: document.getElementById("cartaObsFinal").value,
+        obsGenerales: document.getElementById("cartaObsGenerales").value,
+        realizadoPor: state.config.realizadoPor,
+        vistoBueno: state.config.vistoBueno,
+        firmaColaborador: sigPads.sigColaborador.toDataURL(),
+        firmaRealizado: sigPads.sigRealizado.toDataURL(),
+        firmaVoBo: sigPads.sigVoBo.toDataURL(),
+        guardadoEn: new Date().toISOString()
+      };
+
+      await setDoc(doc(db, "cartas", cartaId), record);
+
+      const hist = Array.isArray(pc.historial) ? [...pc.historial] : [];
+      if (!hist.includes(record.fechaServicio)) {
+        hist.push(record.fechaServicio);
+        await setDoc(doc(db, "pcs", pc.id), { ...pc, historial: hist }, { merge: true });
+      }
+
+      alert(`Carta guardada en la carpeta del departamento "${pc.depto}" y sincronizada en la nube.`);
+      switchTab("carpetas");
+    };
+
+    window.renderCarpetas = () => {
+      const filterDepto = document.getElementById("carpetaDeptoFilter").value;
+      const grid = document.getElementById("carpetasGrid");
+      const items = state.cartas.filter((c) => filterDepto === "TODOS" || c.departamento === filterDepto);
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">No hay cartas firmadas guardadas en este filtro todavía.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((c) => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded">📁 ${c.departamento}</span>
+            <span class="font-mono text-slate-500">${c.fechaServicio}</span>
+          </div>
+          <p class="font-bold text-slate-900 text-sm">${c.encargado} <span class="font-normal text-slate-500">(${c.puestoEncargado})</span></p>
+          <p class="text-slate-600">${c.empresa} — ${c.ubicacion}</p>
+          <p class="text-slate-700"><strong>Equipo:</strong> ${c.equipo}</p>
+          <div class="grid grid-cols-3 gap-1 pt-2 border-t text-center">
+            <div>
+              <img src="${c.firmaColaborador}" alt="Firma colaborador" class="h-10 mx-auto object-contain border rounded bg-slate-50" />
+              <span class="text-[10px] text-slate-500">Encargado</span>
+            </div>
+            <div>
+              <img src="${c.firmaRealizado}" alt="Firma realizado" class="h-10 mx-auto object-contain border rounded bg-slate-50" />
+              <span class="text-[10px] text-slate-500">Sistemas</span>
+            </div>
+            <div>
+              <img src="${c.firmaVoBo}" alt="Firma VoBo" class="h-10 mx-auto object-contain border rounded bg-slate-50" />
+              <span class="text-[10px] text-slate-500">Vo. Bo.</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    // =========================================================================
+    // MODALES Y FORMULARIOS (PC, EMPRESA, HORARIO/FIRMAS)
+    // =========================================================================
+    window.openModal = (id) => {
+      if (id === "modalHorario") {
+        document.getElementById("cfgHoraInicio").value = state.config.horaInicio;
+        document.getElementById("cfgHoraFin").value = state.config.horaFin;
+        document.getElementById("cfgRealizadoPor").value = state.config.realizadoPor;
+        document.getElementById("cfgVoBo").value = state.config.vistoBueno;
+      }
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    };
+
+    window.closeModal = (id) => {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    };
+
+    window.openPcModal = (pcId = null) => {
+      renderEmpresasSelect();
+      document.getElementById("pcForm").reset();
+      if (pcId) {
+        const pc = state.pcs.find((x) => x.id === pcId);
+        if (!pc) return;
+        document.getElementById("modalPcTitle").textContent = "Editar Equipo";
+        document.getElementById("pcId").value = pc.id;
+        document.getElementById("pcEmpresa").value = pc.empresa;
+        document.getElementById("pcUbicacion").value = pc.ubicacion;
+        document.getElementById("pcDepto").value = pc.depto;
+        document.getElementById("pcEncargado").value = pc.encargado;
+        document.getElementById("pcPuestoEncargado").value = pc.puestoEncargado;
+        document.getElementById("pcSubencargado").value = pc.subencargado || "";
+        document.getElementById("pcTipo").value = pc.tipo;
+        document.getElementById("pcMarca").value = pc.marca;
+        document.getElementById("pcModelo").value = pc.modelo;
+        document.getElementById("pcSO").value = pc.so;
+        document.getElementById("pcEsNuevo").value = pc.esNuevo ? "si" : "no";
+        document.getElementById("pcMesesNuevo").value = pc.mesesNuevo || 6;
+        document.getElementById("pcFechaBase").value = pc.fechaBase || "2026-01-01";
+        document.getElementById("pcObs").value = pc.obs || "";
+      } else {
+        document.getElementById("modalPcTitle").textContent = "Agregar Nuevo Equipo";
+        document.getElementById("pcId").value = "";
+        syncUbicacionConEmpresa();
+        document.getElementById("pcFechaBase").value = new Date().toISOString().slice(0, 10);
+      }
+      toggleSubencargado();
+      togglePeriodoNuevo();
+      openModal("modalPc");
+    };
+
+    document.getElementById("pcForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const existingId = document.getElementById("pcId").value;
+      const prevPc = existingId ? state.pcs.find((x) => x.id === existingId) : null;
+      const id = existingId || `pc-${Date.now()}`;
+      const depto = document.getElementById("pcDepto").value;
+
+      const payload = {
+        id,
+        empresa: document.getElementById("pcEmpresa").value,
+        ubicacion: document.getElementById("pcUbicacion").value.trim(),
+        depto,
+        encargado: document.getElementById("pcEncargado").value.trim(),
+        puestoEncargado: document.getElementById("pcPuestoEncargado").value.trim(),
+        subencargado: (depto === "Almacén" || depto === "Calidad") ? "" : document.getElementById("pcSubencargado").value.trim(),
+        tipo: document.getElementById("pcTipo").value.trim(),
+        marca: document.getElementById("pcMarca").value.trim(),
+        modelo: document.getElementById("pcModelo").value.trim(),
+        so: document.getElementById("pcSO").value.trim(),
+        esNuevo: document.getElementById("pcEsNuevo").value === "si",
+        mesesNuevo: Number(document.getElementById("pcMesesNuevo").value || 6),
+        fechaBase: document.getElementById("pcFechaBase").value,
+        obs: document.getElementById("pcObs").value.trim(),
+        historial: prevPc?.historial || []
+      };
+
+      await setDoc(doc(db, "pcs", id), payload);
+      closeModal("modalPc");
+    });
+
+    window.deletePc = async (id) => {
+      if (!confirm("¿Eliminar este equipo del inventario sincronizado?")) return;
+      await deleteDoc(doc(db, "pcs", id));
+    };
+
+    document.getElementById("empresaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("empNombre").value.trim();
+      const ubicacion = document.getElementById("empUbicacion").value.trim();
+      const empresas = [...state.config.empresas, { nombre, ubicacion }];
+      await setDoc(doc(db, "config", "general"), { ...state.config, empresas }, { merge: true });
+      e.target.reset();
+      closeModal("modalEmpresa");
+    });
+
+    document.getElementById("horarioForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const updated = {
+        ...state.config,
+        horaInicio: document.getElementById("cfgHoraInicio").value,
+        horaFin: document.getElementById("cfgHoraFin").value,
+        realizadoPor: document.getElementById("cfgRealizadoPor").value.trim(),
+        vistoBueno: document.getElementById("cfgVoBo").value.trim()
+      };
+      await setDoc(doc(db, "config", "general"), updated, { merge: true });
+      closeModal("modalHorario");
+    });
+
+    window.switchTab = (tabName) => {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle("border-blue-400", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("font-medium", active);
+        b.classList.toggle("border-transparent", !active);
+        b.classList.toggle("text-slate-300", !active);
+      });
+      if (tabName === "carta") initSignaturePads();
+    };
+  </script>
+</body>
+</html>
