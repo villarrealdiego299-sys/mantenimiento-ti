@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sistema de Mantenimiento TI y Inventario — Sincronizado</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -13,39 +13,44 @@
     }
     .sig-pad {
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       border: 1.5px dashed #94a3b8;
       border-radius: 0.5rem;
       background: #f8fafc;
+      width: 100%;
+      height: 120px;
+      display: block;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-dvh antialiased">
 
   <!-- PANTALLA DE LOGIN (FIREBASE AUTH) -->
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-6">
+  <div id="authScreen" class="min-h-dvh flex items-center justify-center p-4 sm:p-6">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-7">
       <div class="mb-5">
-        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">
+        <span class="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">
           Polímeros Tapatíos · Álamo · Corporativo
         </span>
-        <h1 class="text-xl font-bold text-slate-900 mt-2">Acceso al Sistema de Mantenimiento TI</h1>
-        <p class="text-sm text-slate-500 mt-1">Inicia sesión con tu cuenta autorizada para sincronizar en tiempo real en todos tus dispositivos.</p>
+        <h1 class="text-lg sm:text-xl font-bold text-slate-900 mt-2.5">Acceso al Sistema de Mantenimiento TI</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Inicia sesión con tu cuenta autorizada para sincronizar en tiempo real en todos tus dispositivos.</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
-          <input id="loginEmail" type="email" required placeholder="sistemas@empresa.com"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="loginEmail" type="email" autocomplete="email" required placeholder="sistemas@empresa.com"
+            class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"
+            class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <p id="authError" class="text-xs text-red-600 hidden"></p>
         <button type="submit" id="loginBtn"
-          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
           Entrar y Sincronizar
         </button>
       </form>
@@ -53,77 +58,81 @@
   </div>
 
   <!-- APLICACIÓN PRINCIPAL -->
-  <div id="appScreen" class="hidden">
+  <div id="appScreen" class="hidden min-h-dvh flex flex-col">
     <!-- Barra superior -->
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow no-print">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-bold tracking-tight">Mantenimiento TI &amp; Inventario</h1>
-            <span id="syncBadge" class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Mantenimiento TI &amp; Inventario</h1>
+            <span id="syncBadge" class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">
               ● Nube activa
             </span>
           </div>
-          <p id="headerMeta" class="text-xs text-slate-400"></p>
+          <p id="headerMeta" class="text-xs text-slate-400 truncate"></p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <select id="empresaFilter" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+          <select id="empresaFilter" class="flex-1 sm:flex-initial min-w-[145px] bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 sm:py-1.5 text-white text-sm sm:text-xs">
             <option value="TODAS">Todas las empresas</option>
           </select>
-          <button onclick="openModal('modalEmpresa')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
+          <button type="button" onclick="openModal('modalEmpresa')" class="bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap">
             + Empresa
           </button>
-          <button onclick="openModal('modalDepto')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
-            + Depto
-          </button>
-          <button onclick="openModal('modalHorario')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
+          <button type="button" onclick="openModal('modalHorario')" class="bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap">
             Horario y Firmas
           </button>
-          <button onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg font-medium">
+          <button type="button" onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 active:bg-rose-800 px-3 py-2 sm:py-1.5 rounded-lg font-medium whitespace-nowrap">
             Salir
           </button>
         </div>
       </div>
 
       <!-- Navegación por pestañas -->
-      <div class="bg-slate-800 border-t border-slate-700">
-        <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto text-sm">
-          <button data-tab="inventario" onclick="switchTab('inventario')" class="tab-btn py-2.5 px-4 border-b-2 border-blue-400 text-white font-medium whitespace-nowrap">
+      <nav aria-label="Secciones principales" class="bg-slate-800 border-t border-slate-700">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 flex gap-1 sm:gap-2 overflow-x-auto text-xs sm:text-sm">
+          <button type="button" data-tab="inventario" onclick="switchTab('inventario')" class="tab-btn py-2.5 px-3 sm:px-4 border-b-2 border-blue-400 text-white font-medium whitespace-nowrap shrink-0">
             Inventario PCs
           </button>
-          <button data-tab="calendario" onclick="switchTab('calendario')" class="tab-btn py-2.5 px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+          <button type="button" data-tab="calendario" onclick="switchTab('calendario')" class="tab-btn py-2.5 px-3 sm:px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap shrink-0">
             Calendario Mantenimientos
           </button>
-          <button data-tab="carta" onclick="switchTab('carta')" class="tab-btn py-2.5 px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+          <button type="button" data-tab="carta" onclick="switchTab('carta')" class="tab-btn py-2.5 px-3 sm:px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap shrink-0">
             Carta y Firma Digital
           </button>
-          <button data-tab="carpetas" onclick="switchTab('carpetas')" class="tab-btn py-2.5 px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+          <button type="button" data-tab="carpetas" onclick="switchTab('carpetas')" class="tab-btn py-2.5 px-3 sm:px-4 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap shrink-0">
             Carpetas por Departamento
           </button>
         </div>
-      </div>
+      </nav>
     </header>
 
-    <main class="max-w-7xl mx-auto p-4 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-5 sm:space-y-6">
 
       <!-- PESTAÑA 1: INVENTARIO -->
       <section id="tab-inventario" class="tab-panel space-y-4">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="searchInput" oninput="renderInventario()" type="text" placeholder="Buscar usuario, equipo, SO, depto..."
-              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64" />
-            <select id="deptoFilter" onchange="renderInventario()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+            <input id="searchInput" oninput="renderInventario()" type="search" placeholder="Buscar usuario, equipo, SO, depto..."
+              class="border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm w-full sm:w-72" />
+            <select id="deptoFilter" onchange="renderInventario()" class="border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm w-full sm:w-auto">
               <option value="TODOS">Todos los departamentos</option>
+              <option value="Recursos Humanos">Recursos Humanos</option>
+              <option value="Producción">Producción</option>
+              <option value="Almacén">Almacén</option>
+              <option value="Calidad">Calidad</option>
+              <option value="Sistemas">Sistemas</option>
+              <option value="Mantenimiento">Mantenimiento</option>
+              <option value="Dirección General">Dirección General</option>
             </select>
           </div>
-          <button onclick="openPcModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+          <button type="button" onclick="openPcModal()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold px-4 py-2.5 sm:py-2 rounded-lg shrink-0">
             + Agregar Equipo
           </button>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+          <table class="w-full min-w-[780px] text-left border-collapse text-xs">
             <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
               <tr>
                 <th class="p-3">Empresa / Sede</th>
@@ -143,63 +152,60 @@
 
       <!-- PESTAÑA 2: CALENDARIO -->
       <section id="tab-calendario" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="font-bold text-slate-900">Calendario Automático de Mantenimientos</h2>
-            <p id="calScheduleInfo" class="text-xs text-slate-500"></p>
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">Calendario Automático de Mantenimientos</h2>
+            <p id="calScheduleInfo" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
-          <div class="flex items-center gap-3 text-xs">
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Realizado / Histórico (clic en × para desmarcar)</span>
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Programado</span>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Realizado / Histórico</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Programado</span>
           </div>
         </div>
 
-        <div id="calendarioList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="calendarioList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
 
       <!-- PESTAÑA 3: CARTA Y FIRMA DIGITAL -->
       <section id="tab-carta" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="text-xs font-semibold text-slate-600">Seleccionar equipo:</label>
-            <select id="cartaPcSelect" onchange="loadCartaFromPc()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm min-w-[260px]"></select>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+            <label for="cartaPcSelect" class="text-xs font-semibold text-slate-600 shrink-0">Seleccionar equipo:</label>
+            <select id="cartaPcSelect" onchange="loadCartaFromPc()" class="border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm w-full sm:min-w-[280px]"></select>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="cancelarCarta()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold px-4 py-2 rounded-lg">
-              Cancelar / Volver
-            </button>
-            <button onclick="guardarCartaFirmada()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <button type="button" onclick="guardarCartaFirmada()" class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold px-4 py-2.5 sm:py-2 rounded-lg">
               Guardar Carta en Carpeta Depto
             </button>
-            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white text-sm font-semibold px-4 py-2.5 sm:py-2 rounded-lg">
               Imprimir / PDF
             </button>
           </div>
         </div>
 
-        <div id="cartaContainer" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 print-sheet space-y-5">
-          <div class="border-b pb-4 flex flex-wrap justify-between items-start gap-2">
+        <div id="cartaContainer" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 print-sheet space-y-5">
+          <div class="border-b pb-4 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
             <div>
-              <h2 class="text-xl font-bold text-slate-900">CARTA DE MANTENIMIENTO PREVENTIVO DE EQUIPO DE CÓMPUTO</h2>
-              <p id="cartaEmpresaUbicacion" class="text-sm text-slate-600 mt-1"></p>
+              <h2 class="text-base sm:text-xl font-bold text-slate-900">CARTA DE MANTENIMIENTO PREVENTIVO DE EQUIPO DE CÓMPUTO</h2>
+              <p id="cartaEmpresaUbicacion" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
             </div>
-            <div class="text-right text-sm">
+            <div class="sm:text-right text-xs sm:text-sm space-y-0.5 shrink-0">
               <div><strong>Fecha de servicio:</strong> <span id="cartaFecha"></span></div>
               <div><strong>Horario asignado:</strong> <span id="cartaHorario"></span></div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
-              <h3 class="font-bold text-slate-800 mb-2">Datos del Colaborador Responsable</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
+              <h3 class="font-bold text-slate-800 mb-1.5">Datos del Colaborador Responsable</h3>
               <p><strong>Encargado que firma:</strong> <span id="cartaEncargado"></span></p>
               <p><strong>Puesto del encargado:</strong> <span id="cartaPuestoEncargado"></span></p>
               <p><strong>Usuario / Sub-encargado:</strong> <span id="cartaSubencargado"></span></p>
               <p><strong>Departamento:</strong> <span id="cartaDepto"></span></p>
             </div>
 
-            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
-              <h3 class="font-bold text-slate-800 mb-2">Datos del Equipo</h3>
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
+              <h3 class="font-bold text-slate-800 mb-1.5">Datos del Equipo</h3>
               <p><strong>Tipo de equipo:</strong> <span id="cartaTipo"></span></p>
               <p><strong>Marca:</strong> <span id="cartaMarca"></span></p>
               <p><strong>Modelo / Procesador:</strong> <span id="cartaModelo"></span></p>
@@ -207,84 +213,84 @@
             </div>
           </div>
 
-          <div class="space-y-2 text-sm">
-            <label class="font-bold text-slate-800 block">Observaciones sobre el estado del equipo al momento de la entrega (editable):</label>
-            <textarea id="cartaObsEntrega" rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm"></textarea>
+          <div class="space-y-1.5 text-sm">
+            <label for="cartaObsEntrega" class="font-bold text-slate-800 block text-xs sm:text-sm">Observaciones sobre el estado del equipo al momento de la entrega (editable):</label>
+            <textarea id="cartaObsEntrega" rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-base sm:text-sm"></textarea>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2.5">
               <h3 class="font-bold text-slate-800">Estado Inicial del Equipo</h3>
-              <div class="grid grid-cols-2 gap-2">
-                <label class="flex items-center gap-2"><input type="checkbox" class="est-ini" value="Funcional" /> Funcional</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="est-ini" value="Lentitud leve" /> Lentitud leve</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="est-ini" value="Exceso de polvo" /> Exceso de polvo</label>
-                <label class="flex items-center gap-2"><input type="checkbox" id="estIniOtroChk" value="Otro" /> Otro</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="est-ini w-4 h-4" value="Funcional" /> Funcional</label>
+                <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="est-ini w-4 h-4" value="Lentitud leve" /> Lentitud leve</label>
+                <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="est-ini w-4 h-4" value="Exceso de polvo" /> Exceso de polvo</label>
+                <label class="flex items-center gap-2 py-0.5"><input type="checkbox" id="estIniOtroChk" class="w-4 h-4" value="Otro" /> Otro</label>
               </div>
-              <input id="estIniOtroTxt" type="text" placeholder="Especificar 'Otro'..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+              <input id="estIniOtroTxt" type="text" placeholder="Especificar 'Otro'..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 sm:py-1.5 text-base sm:text-xs" />
               <div>
                 <label class="text-xs font-semibold text-slate-600 block mb-1">Observaciones iniciales:</label>
-                <textarea id="cartaObsIniciales" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-xs"></textarea>
+                <textarea id="cartaObsIniciales" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-base sm:text-xs"></textarea>
               </div>
             </div>
 
-            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2">
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2.5">
               <h3 class="font-bold text-slate-800">Estado Final del Equipo</h3>
-              <div class="space-y-1.5">
-                <label class="flex items-center gap-2"><input type="checkbox" class="est-fin" value="Equipo funcional" /> Equipo funcional</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="est-fin" value="Rendimiento mejorado" /> Rendimiento mejorado</label>
+              <div class="space-y-2">
+                <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="est-fin w-4 h-4" value="Equipo funcional" /> Equipo funcional</label>
+                <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="est-fin w-4 h-4" value="Rendimiento mejorado" /> Rendimiento mejorado</label>
               </div>
               <div>
                 <label class="text-xs font-semibold text-slate-600 block mb-1">Observaciones de estado final:</label>
-                <textarea id="cartaObsFinal" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-xs"></textarea>
+                <textarea id="cartaObsFinal" rows="2" class="w-full border border-slate-300 rounded-lg p-2 text-base sm:text-xs"></textarea>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2">
               <h3 class="font-bold text-slate-800">Actividades Realizadas — Hardware</h3>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Limpieza interna" /> Limpieza interna</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Limpieza externa" /> Limpieza externa</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Limpieza de periféricos" /> Limpieza de periféricos</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-hw" value="Revisión de conexiones" /> Revisión de conexiones</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-hw w-4 h-4" value="Limpieza interna" /> Limpieza interna</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-hw w-4 h-4" value="Limpieza externa" /> Limpieza externa</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-hw w-4 h-4" value="Limpieza de periféricos" /> Limpieza de periféricos</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-hw w-4 h-4" value="Revisión de conexiones" /> Revisión de conexiones</label>
             </div>
 
-            <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5">
+            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2">
               <h3 class="font-bold text-slate-800">Actividades Realizadas — Software</h3>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Eliminación de archivos temporales" /> Eliminación de archivos temporales</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Actualización del sistema operativo" /> Actualización del sistema operativo</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Actualización de antivirus" /> Actualización de antivirus</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Análisis antivirus" /> Análisis antivirus</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="act-sw" value="Optimización del sistema" /> Optimización del sistema</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-sw w-4 h-4" value="Eliminación de archivos temporales" /> Eliminación de archivos temporales</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-sw w-4 h-4" value="Actualización del sistema operativo" /> Actualización del sistema operativo</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-sw w-4 h-4" value="Actualización de antivirus" /> Actualización de antivirus</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-sw w-4 h-4" value="Análisis antivirus" /> Análisis antivirus</label>
+              <label class="flex items-center gap-2 py-0.5"><input type="checkbox" class="act-sw w-4 h-4" value="Optimización del sistema" /> Optimización del sistema</label>
             </div>
           </div>
 
-          <div class="space-y-1 text-sm">
-            <label class="font-bold text-slate-800 block">Observaciones generales:</label>
-            <textarea id="cartaObsGenerales" rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm"></textarea>
+          <div class="space-y-1.5 text-sm">
+            <label for="cartaObsGenerales" class="font-bold text-slate-800 block text-xs sm:text-sm">Observaciones generales:</label>
+            <textarea id="cartaObsGenerales" rows="2" class="w-full border border-slate-300 rounded-lg p-2.5 text-base sm:text-sm"></textarea>
           </div>
 
           <!-- Firmas de conformidad -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
             <div class="border border-slate-200 rounded-lg p-3 text-center space-y-2">
               <p class="text-xs font-bold text-slate-700">Colaborador (Encargado de Sección)</p>
-              <canvas id="sigColaborador" width="260" height="110" class="sig-pad mx-auto"></canvas>
-              <button type="button" onclick="clearSig('sigColaborador')" class="text-xs text-slate-500 underline no-print">Limpiar firma</button>
+              <canvas id="sigColaborador" class="sig-pad"></canvas>
+              <button type="button" onclick="clearSig('sigColaborador')" class="text-xs text-slate-500 hover:text-slate-800 underline py-1 no-print">Limpiar firma</button>
               <p id="firmaColabInfo" class="text-xs text-slate-700 font-medium"></p>
             </div>
 
             <div class="border border-slate-200 rounded-lg p-3 text-center space-y-2">
               <p class="text-xs font-bold text-slate-700">Realizado por</p>
-              <canvas id="sigRealizado" width="260" height="110" class="sig-pad mx-auto"></canvas>
-              <button type="button" onclick="clearSig('sigRealizado')" class="text-xs text-slate-500 underline no-print">Limpiar firma</button>
+              <canvas id="sigRealizado" class="sig-pad"></canvas>
+              <button type="button" onclick="clearSig('sigRealizado')" class="text-xs text-slate-500 hover:text-slate-800 underline py-1 no-print">Limpiar firma</button>
               <p id="firmaRealizadoInfo" class="text-xs text-slate-700 font-medium"></p>
             </div>
 
             <div class="border border-slate-200 rounded-lg p-3 text-center space-y-2">
               <p class="text-xs font-bold text-slate-700">Visto Bueno</p>
-              <canvas id="sigVoBo" width="260" height="110" class="sig-pad mx-auto"></canvas>
-              <button type="button" onclick="clearSig('sigVoBo')" class="text-xs text-slate-500 underline no-print">Limpiar firma</button>
+              <canvas id="sigVoBo" class="sig-pad"></canvas>
+              <button type="button" onclick="clearSig('sigVoBo')" class="text-xs text-slate-500 hover:text-slate-800 underline py-1 no-print">Limpiar firma</button>
               <p id="firmaVoBoInfo" class="text-xs text-slate-700 font-medium"></p>
             </div>
           </div>
@@ -293,197 +299,177 @@
 
       <!-- PESTAÑA 4: CARPETAS POR DEPARTAMENTO -->
       <section id="tab-carpetas" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="font-bold text-slate-900">Cartas Firmadas Guardadas por Departamento</h2>
-            <p class="text-xs text-slate-500">Organizadas automáticamente según el departamento del equipo.</p>
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">Cartas Firmadas Guardadas por Departamento</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Organizadas automáticamente según el departamento del equipo.</p>
           </div>
-          <select id="carpetaDeptoFilter" onchange="renderCarpetas()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+          <select id="carpetaDeptoFilter" onchange="renderCarpetas()" class="border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm w-full sm:w-auto">
             <option value="TODOS">Todos los departamentos</option>
+            <option value="Recursos Humanos">Recursos Humanos</option>
+            <option value="Producción">Producción</option>
+            <option value="Almacén">Almacén</option>
+            <option value="Calidad">Calidad</option>
+            <option value="Sistemas">Sistemas</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Dirección General">Dirección General</option>
           </select>
         </div>
-        <div id="carpetasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="carpetasGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
 
     </main>
   </div>
 
   <!-- MODAL AGREGAR / EDITAR PC -->
-  <div id="modalPc" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl my-8">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 id="modalPcTitle" class="text-lg font-bold">Agregar / Editar Equipo</h3>
-        <button onclick="closeModal('modalPc')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+  <div id="modalPc" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-xl my-auto max-h-[92dvh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3 sticky top-0 bg-white z-10">
+        <h3 id="modalPcTitle" class="text-base sm:text-lg font-bold">Agregar / Editar Equipo</h3>
+        <button type="button" onclick="closeModal('modalPc')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
       </div>
-      <form id="pcForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+      <form id="pcForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <input type="hidden" id="pcId" />
         <div>
           <label class="block text-xs font-semibold mb-1">Empresa</label>
-          <select id="pcEmpresa" onchange="syncUbicacionConEmpresa()" class="w-full border rounded-lg px-3 py-1.5"></select>
+          <select id="pcEmpresa" onchange="syncUbicacionConEmpresa()" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Ubicación / Sede</label>
-          <input id="pcUbicacion" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcUbicacion" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Departamento</label>
-          <select id="pcDepto" onchange="toggleSubencargado()" class="w-full border rounded-lg px-3 py-1.5"></select>
+          <select id="pcDepto" onchange="toggleSubencargado()" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm">
+            <option value="Recursos Humanos">Recursos Humanos</option>
+            <option value="Producción">Producción</option>
+            <option value="Almacén">Almacén</option>
+            <option value="Calidad">Calidad</option>
+            <option value="Sistemas">Sistemas</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Dirección General">Dirección General</option>
+          </select>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Encargado de Sección (Firma la carta)</label>
-          <input id="pcEncargado" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcEncargado" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Puesto del Encargado</label>
-          <input id="pcPuestoEncargado" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcPuestoEncargado" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div id="subencargadoBox">
           <label class="block text-xs font-semibold mb-1">Sub-encargado / Usuario que opera la PC</label>
-          <input id="pcSubencargado" type="text" class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcSubencargado" type="text" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Tipo de equipo</label>
-          <input id="pcTipo" type="text" required placeholder="LAPTOP / PC / Mini PC" class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcTipo" type="text" required placeholder="LAPTOP / PC / Mini PC" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Marca</label>
-          <input id="pcMarca" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcMarca" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Modelo / Procesador</label>
-          <input id="pcModelo" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcModelo" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Sistema Operativo</label>
-          <input id="pcSO" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcSO" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">¿Es equipo nuevo?</label>
-          <select id="pcEsNuevo" onchange="togglePeriodoNuevo()" class="w-full border rounded-lg px-3 py-1.5">
+          <select id="pcEsNuevo" onchange="togglePeriodoNuevo()" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm">
             <option value="no">No (Mantenimiento cada 6 meses)</option>
             <option value="si">Sí (Primer mantenimiento entre 6 y 12 meses)</option>
           </select>
         </div>
         <div id="periodoNuevoBox" class="hidden">
           <label class="block text-xs font-semibold mb-1">Meses para 1er mantenimiento (6 a 12)</label>
-          <input id="pcMesesNuevo" type="number" min="6" max="12" value="6" class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcMesesNuevo" type="number" min="6" max="12" value="6" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Fecha base / último o inicio</label>
-          <input id="pcFechaBase" type="date" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcFechaBase" type="date" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Observaciones del equipo</label>
-          <input id="pcObs" type="text" class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="pcObs" type="text" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
-        <div class="md:col-span-2 flex justify-end gap-2 pt-2 border-t">
-          <button type="button" onclick="closeModal('modalPc')" class="px-4 py-2 rounded-lg border text-sm">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold text-sm">Guardar en Nube</button>
+        <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t sticky bottom-0 bg-white">
+          <button type="button" onclick="closeModal('modalPc')" class="px-4 py-2.5 sm:py-2 rounded-lg border text-sm">Cancelar</button>
+          <button type="submit" class="px-4 py-2.5 sm:py-2 rounded-lg bg-blue-600 text-white font-semibold text-sm">Guardar en Nube</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL NUEVA EMPRESA -->
-  <div id="modalEmpresa" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+  <div id="modalEmpresa" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-xl my-auto max-h-[92dvh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-lg font-bold">Agregar Empresa y Ubicación</h3>
-        <button onclick="closeModal('modalEmpresa')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        <h3 class="text-base sm:text-lg font-bold">Agregar Empresa y Ubicación</h3>
+        <button type="button" onclick="closeModal('modalEmpresa')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
       </div>
       <form id="empresaForm" class="space-y-3 text-sm">
         <div>
           <label class="block text-xs font-semibold mb-1">Nombre de la empresa</label>
-          <input id="empNombre" type="text" required placeholder="Ej. Planta Norte" class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="empNombre" type="text" required placeholder="Ej. Planta Norte" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Ubicación / Sede</label>
-          <input id="empUbicacion" type="text" required placeholder="Ej. Av. Vallarta #123" class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="empUbicacion" type="text" required placeholder="Ej. Av. Vallarta #123" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalEmpresa')" class="px-4 py-2 rounded-lg border">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL NUEVO DEPARTAMENTO -->
-  <div id="modalDepto" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-lg font-bold">Agregar Departamento</h3>
-        <button onclick="closeModal('modalDepto')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-      </div>
-      <form id="deptoForm" class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Nombre del departamento</label>
-          <input id="deptoNombre" type="text" required placeholder="Ej. Compras / Logística / Embarques" class="w-full border rounded-lg px-3 py-1.5" />
-        </div>
-        <div>
-          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <input id="deptoPermiteSub" type="checkbox" checked class="rounded" />
-            Permitir campo de sub-encargado / usuario operativo
-          </label>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalDepto')" class="px-4 py-2 rounded-lg border">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar</button>
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalEmpresa')" class="px-4 py-2.5 sm:py-2 rounded-lg border">Cancelar</button>
+          <button type="submit" class="px-4 py-2.5 sm:py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL HORARIO Y FIRMAS POR DEFECTO -->
-  <div id="modalHorario" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+  <div id="modalHorario" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-xl my-auto max-h-[92dvh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-lg font-bold">Horario de Servicio y Firmas Predeterminadas</h3>
-        <button onclick="closeModal('modalHorario')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        <h3 class="text-base sm:text-lg font-bold">Horario de Servicio y Firmas Predeterminadas</h3>
+        <button type="button" onclick="closeModal('modalHorario')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
       </div>
       <form id="horarioForm" class="space-y-3 text-sm">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold mb-1">Hora inicio</label>
-            <input id="cfgHoraInicio" type="time" required class="w-full border rounded-lg px-3 py-1.5" />
+            <input id="cfgHoraInicio" type="time" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Hora fin</label>
-            <input id="cfgHoraFin" type="time" required class="w-full border rounded-lg px-3 py-1.5" />
+            <input id="cfgHoraFin" type="time" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Realizado por (Nombre y puesto)</label>
-          <input id="cfgRealizadoPor" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="cfgRealizadoPor" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Visto Bueno (Nombre y puesto)</label>
-          <input id="cfgVoBo" type="text" required class="w-full border rounded-lg px-3 py-1.5" />
+          <input id="cfgVoBo" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modalHorario')" class="px-4 py-2 rounded-lg border">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar Cambios</button>
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalHorario')" class="px-4 py-2.5 sm:py-2 rounded-lg border">Cancelar</button>
+          <button type="submit" class="px-4 py-2.5 sm:py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar Cambios</button>
         </div>
       </form>
     </div>
   </div>
 
   <script type="module">
-    // =========================================================================
-    // NOTA 1 (SDK DE FIREBASE):
-    // Importamos Auth y Firestore desde CDN modular v10.12.2 para funcionar
-    // directo en GitHub Pages sin instalar paquetes.
-    // =========================================================================
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // =========================================================================
-    // NOTA 2 (CREDENCIALES firebaseConfig):
-    // Configurado con los datos de tu proyecto "mantenimiento-polimeros".
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyCtpqTcFcSWR7lrooUJX8wnsZxqITfk2Pk",
       authDomain: "mantenimiento-polimeros.firebaseapp.com",
@@ -498,25 +484,11 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // =========================================================================
-    // NOTA 3 (DATOS INICIALES):
-    // Incluye empresas, departamentos (Almacén y Calidad sin sub-encargado),
-    // horario laboral, firmas por defecto y los 26 equipos de Calle 3.
-    // =========================================================================
     const INITIAL_CONFIG = {
       empresas: [
         { nombre: "Polímeros Tapatíos", ubicacion: "Calle 3" },
         { nombre: "Álamo", ubicacion: "Planta Álamo" },
         { nombre: "Corporativo", ubicacion: "Oficinas Corporativas" }
-      ],
-      departamentos: [
-        { nombre: "Recursos Humanos", permiteSub: true },
-        { nombre: "Producción", permiteSub: true },
-        { nombre: "Almacén", permiteSub: false },
-        { nombre: "Calidad", permiteSub: false },
-        { nombre: "Sistemas", permiteSub: true },
-        { nombre: "Mantenimiento", permiteSub: true },
-        { nombre: "Dirección General", permiteSub: true }
       ],
       horaInicio: "09:00",
       horaFin: "14:00",
@@ -563,9 +535,6 @@
     let unsubPcs = null;
     let unsubCartas = null;
 
-    // =========================================================================
-    // NOTA 4 (AUTENTICACIÓN Y SINCRONIZACIÓN EN TIEMPO REAL):
-    // =========================================================================
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("loginEmail").value.trim();
@@ -618,6 +587,7 @@
       unsubConfig = onSnapshot(doc(db, "config", "general"), (snap) => {
         if (snap.exists()) {
           state.config = { ...INITIAL_CONFIG, ...snap.data() };
+          renderEmpresasSelect();
           renderAll();
         }
       });
@@ -633,22 +603,6 @@
       });
     }
 
-    function getDeptosList() {
-      const list = Array.isArray(state.config.departamentos) && state.config.departamentos.length
-        ? state.config.departamentos
-        : INITIAL_CONFIG.departamentos;
-      return list.map((d) => typeof d === "string" ? { nombre: d, permiteSub: !["Almacén", "Calidad"].includes(d) } : d);
-    }
-
-    function permiteSubencargado(deptoNombre) {
-      if (deptoNombre === "Almacén" || deptoNombre === "Calidad") return false;
-      const found = getDeptosList().find((d) => d.nombre === deptoNombre);
-      return found ? found.permiteSub !== false : true;
-    }
-
-    // =========================================================================
-    // LÓGICA DE FECHAS Y MANTENIMIENTOS AUTOMÁTICOS
-    // =========================================================================
     function addMonthsISO(dateStr, monthsToAdd) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
@@ -669,12 +623,8 @@
       return addMonthsISO(lastDate, 6);
     }
 
-    // =========================================================================
-    // RENDERIZADO DE UI
-    // =========================================================================
     function renderAll() {
       renderEmpresasSelect();
-      renderDeptosSelects();
       renderInventario();
       renderCalendario();
       renderCartaSelect();
@@ -693,30 +643,7 @@
       filterSel.onchange = () => renderAll();
 
       const pcEmpSel = document.getElementById("pcEmpresa");
-      const prevEmp = pcEmpSel.value;
       pcEmpSel.innerHTML = state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
-      if (prevEmp && [...pcEmpSel.options].some((o) => o.value === prevEmp)) pcEmpSel.value = prevEmp;
-    }
-
-    function renderDeptosSelects() {
-      const deptos = getDeptosList();
-
-      const filterSel = document.getElementById("deptoFilter");
-      const prevFilter = filterSel.value;
-      filterSel.innerHTML = `<option value="TODOS">Todos los departamentos</option>` +
-        deptos.map((d) => `<option value="${d.nombre}">${d.nombre}</option>`).join("");
-      if (prevFilter && [...filterSel.options].some((o) => o.value === prevFilter)) filterSel.value = prevFilter;
-
-      const pcDeptoSel = document.getElementById("pcDepto");
-      const prevPcDepto = pcDeptoSel.value;
-      pcDeptoSel.innerHTML = deptos.map((d) => `<option value="${d.nombre}">${d.nombre}</option>`).join("");
-      if (prevPcDepto && [...pcDeptoSel.options].some((o) => o.value === prevPcDepto)) pcDeptoSel.value = prevPcDepto;
-
-      const carpSel = document.getElementById("carpetaDeptoFilter");
-      const prevCarp = carpSel.value;
-      carpSel.innerHTML = `<option value="TODOS">Todos los departamentos</option>` +
-        deptos.map((d) => `<option value="${d.nombre}">${d.nombre}</option>`).join("");
-      if (prevCarp && [...carpSel.options].some((o) => o.value === prevCarp)) carpSel.value = prevCarp;
     }
 
     window.syncUbicacionConEmpresa = () => {
@@ -728,7 +655,7 @@
     window.toggleSubencargado = () => {
       const depto = document.getElementById("pcDepto").value;
       const box = document.getElementById("subencargadoBox");
-      if (!permiteSubencargado(depto)) {
+      if (depto === "Almacén" || depto === "Calidad") {
         box.classList.add("hidden");
         document.getElementById("pcSubencargado").value = "";
       } else {
@@ -762,23 +689,23 @@
       const list = getFilteredPcs();
       tbody.innerHTML = list.map((pc) => {
         const prox = getNextMaintenanceDate(pc);
-        const subTxt = !permiteSubencargado(pc.depto)
+        const subTxt = (pc.depto === "Almacén" || pc.depto === "Calidad")
           ? "<span class='text-slate-400 italic'>No aplica</span>"
           : (pc.subencargado || "<span class='text-slate-400'>—</span>");
 
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-slate-50 align-top">
             <td class="p-3 font-medium">${pc.empresa}<br><span class="text-slate-500">${pc.ubicacion}</span></td>
             <td class="p-3">${subTxt}</td>
             <td class="p-3 font-semibold text-slate-900">${pc.encargado}<br><span class="text-slate-500 font-normal">${pc.puestoEncargado}</span></td>
-            <td class="p-3"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-medium">${pc.depto}</span></td>
+            <td class="p-3"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-medium whitespace-nowrap">${pc.depto}</span></td>
             <td class="p-3"><strong>${pc.tipo}</strong> · ${pc.marca} ${pc.modelo}<br><span class="text-slate-500">${pc.so}</span></td>
-            <td class="p-3">${pc.esNuevo ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Nuevo (${pc.mesesNuevo || 6}m)</span>` : `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded">6 meses</span>`}</td>
-            <td class="p-3 font-mono">${prox}<br><span class="text-slate-500">${state.config.horaInicio}–${state.config.horaFin}</span></td>
-            <td class="p-3 no-print space-y-1">
-              <button onclick="openPcModal('${pc.id}')" class="block text-blue-600 hover:underline font-medium">Editar</button>
-              <button onclick="irACarta('${pc.id}')" class="block text-emerald-700 hover:underline font-medium">Carta / Firmar</button>
-              <button onclick="deletePc('${pc.id}')" class="block text-rose-600 hover:underline">Eliminar</button>
+            <td class="p-3 whitespace-nowrap">${pc.esNuevo ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Nuevo (${pc.mesesNuevo || 6}m)</span>` : `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded">6 meses</span>`}</td>
+            <td class="p-3 font-mono whitespace-nowrap">${prox}<br><span class="text-slate-500">${state.config.horaInicio}–${state.config.horaFin}</span></td>
+            <td class="p-3 no-print space-y-1.5 whitespace-nowrap">
+              <button type="button" onclick="openPcModal('${pc.id}')" class="block text-blue-600 hover:underline font-medium py-0.5">Editar</button>
+              <button type="button" onclick="irACarta('${pc.id}')" class="block text-emerald-700 hover:underline font-medium py-0.5">Carta / Firmar</button>
+              <button type="button" onclick="deletePc('${pc.id}')" class="block text-rose-600 hover:underline py-0.5">Eliminar</button>
             </td>
           </tr>
         `;
@@ -794,35 +721,34 @@
       container.innerHTML = list.map((pc) => {
         const prox = getNextMaintenanceDate(pc);
         const histBadges = (pc.historial || []).map((f) =>
-          `<span class="inline-flex items-center gap-1 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mr-1 mb-1">
-            <span>✓ ${f}</span>
-            <button type="button" onclick="quitarHistorialMantenimiento('${pc.id}', '${f}')" title="Desmarcar mantenimiento" class="text-emerald-900 hover:text-rose-600 font-bold leading-none ml-0.5">&times;</button>
-          </span>`
+          `<span class="inline-block text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mr-1 mb-1">✓ ${f}</span>`
         ).join("");
 
         return `
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <span class="text-xs font-semibold text-blue-700">${pc.empresa} (${pc.ubicacion}) · ${pc.depto}</span>
-                <h3 class="font-bold text-slate-900 text-sm">${pc.encargado}</h3>
-                ${pc.subencargado ? `<p class="text-xs text-slate-500">Opera: ${pc.subencargado}</p>` : ""}
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <span class="text-xs font-semibold text-blue-700">${pc.empresa} (${pc.ubicacion}) · ${pc.depto}</span>
+                  <h3 class="font-bold text-slate-900 text-sm">${pc.encargado}</h3>
+                  ${pc.subencargado ? `<p class="text-xs text-slate-500">Opera: ${pc.subencargado}</p>` : ""}
+                </div>
+                <span class="text-xs bg-slate-100 px-2 py-0.5 rounded font-medium shrink-0">${pc.tipo}</span>
               </div>
-              <span class="text-xs bg-slate-100 px-2 py-0.5 rounded font-medium">${pc.tipo}</span>
+
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs">
+                <div class="font-semibold text-amber-900">Próximo mantenimiento programado:</div>
+                <div class="text-amber-800 font-mono mt-0.5">${prox} · ${state.config.horaInicio} – ${state.config.horaFin}</div>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-slate-600 mb-1">Historial realizado:</div>
+                <div>${histBadges || "<span class='text-xs text-slate-400'>Sin registros previos</span>"}</div>
+              </div>
             </div>
 
-            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs">
-              <div class="font-semibold text-amber-900">Próximo mantenimiento programado:</div>
-              <div class="text-amber-800 font-mono mt-0.5">${prox} · ${state.config.horaInicio} – ${state.config.horaFin}</div>
-            </div>
-
-            <div>
-              <div class="text-xs font-semibold text-slate-600 mb-1">Historial realizado:</div>
-              <div>${histBadges || "<span class='text-xs text-slate-400'>Sin registros previos</span>"}</div>
-            </div>
-
-            <div class="pt-2 flex gap-2">
-              <button onclick="completarMantenimiento('${pc.id}', '${prox}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-1.5 rounded-lg">
+            <div class="pt-1 flex gap-2">
+              <button type="button" onclick="completarMantenimiento('${pc.id}', '${prox}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-semibold py-2 rounded-lg">
                 Marcar Realizado y Firmar
               </button>
             </div>
@@ -840,17 +766,6 @@
       irACarta(pcId, fechaProg);
     };
 
-    window.quitarHistorialMantenimiento = async (pcId, fechaQuitar) => {
-      const pc = state.pcs.find((x) => x.id === pcId);
-      if (!pc) return;
-      if (!confirm(`¿Quitar el registro de mantenimiento realizado del ${fechaQuitar} para ${pc.encargado}?`)) return;
-      const nuevoHistorial = (pc.historial || []).filter((f) => f !== fechaQuitar);
-      await setDoc(doc(db, "pcs", pcId), { ...pc, historial: nuevoHistorial }, { merge: true });
-    };
-
-    // =========================================================================
-    // CARTA DE MANTENIMIENTO Y FIRMAS DIGITALES
-    // =========================================================================
     function renderCartaSelect() {
       const sel = document.getElementById("cartaPcSelect");
       const prev = sel.value;
@@ -868,18 +783,6 @@
       loadCartaFromPc(fechaOverride);
     };
 
-    window.cancelarCarta = () => {
-      document.querySelectorAll(".est-ini, .act-hw, .act-sw, .est-fin, #estIniOtroChk").forEach((el) => {
-        el.checked = false;
-      });
-      document.getElementById("estIniOtroTxt").value = "";
-      document.getElementById("cartaObsIniciales").value = "";
-      document.getElementById("cartaObsFinal").value = "";
-      document.getElementById("cartaObsGenerales").value = "";
-      ["sigColaborador", "sigRealizado", "sigVoBo"].forEach((id) => clearSig(id));
-      switchTab("calendario");
-    };
-
     window.loadCartaFromPc = (fechaOverride = null) => {
       const pcId = document.getElementById("cartaPcSelect").value;
       const pc = state.pcs.find((x) => x.id === pcId);
@@ -893,7 +796,7 @@
       document.getElementById("cartaEncargado").textContent = pc.encargado;
       document.getElementById("cartaPuestoEncargado").textContent = pc.puestoEncargado;
       document.getElementById("cartaSubencargado").textContent =
-        !permiteSubencargado(pc.depto) ? "No aplica en este departamento" : (pc.subencargado || "Mismo encargado");
+        (pc.depto === "Almacén" || pc.depto === "Calidad") ? "No aplica en este departamento" : (pc.subencargado || "Mismo encargado");
       document.getElementById("cartaDepto").textContent = pc.depto;
 
       document.getElementById("cartaTipo").textContent = pc.tipo;
@@ -914,26 +817,75 @@
     }
 
     const sigPads = {};
+    function resizeCanvasPreserveDrawing(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+
+      if (canvas.width === targetW && canvas.height === targetH) return;
+
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tempCtx = tempCanvas.getContext("2d");
+      if (canvas.width > 0 && canvas.height > 0) {
+        tempCtx.drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+        ctx.drawImage(tempCanvas, 0, 0, rect.width, rect.height);
+      }
+    }
+
     function initSignaturePads() {
       ["sigColaborador", "sigRealizado", "sigVoBo"].forEach((id) => {
         const canvas = document.getElementById(id);
-        if (!canvas || sigPads[id]) return;
-        const ctx = canvas.getContext("2d");
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = "round";
+        if (!canvas) return;
+        resizeCanvasPreserveDrawing(canvas);
+        if (sigPads[id]) return;
 
+        const ctx = canvas.getContext("2d");
         let drawing = false;
+
         const getPos = (e) => {
           const rect = canvas.getBoundingClientRect();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
           return { x: clientX - rect.left, y: clientY - rect.top };
         };
 
-        const start = (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
-        const move = (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
-        const end = () => { drawing = false; };
+        const start = (e) => {
+          resizeCanvasPreserveDrawing(canvas);
+          drawing = true;
+          const p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          if (e.cancelable) e.preventDefault();
+        };
+
+        const move = (e) => {
+          if (!drawing) return;
+          const p = getPos(e);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          if (e.cancelable) e.preventDefault();
+        };
+
+        const end = () => {
+          drawing = false;
+        };
 
         canvas.addEventListener("mousedown", start);
         canvas.addEventListener("mousemove", move);
@@ -946,9 +898,22 @@
       });
     }
 
+    window.addEventListener("resize", () => {
+      ["sigColaborador", "sigRealizado", "sigVoBo"].forEach((id) => {
+        const c = document.getElementById(id);
+        if (c) resizeCanvasPreserveDrawing(c);
+      });
+    });
+
     window.clearSig = (id) => {
-      const c = sigPads[id];
-      if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+      const c = sigPads[id] || document.getElementById(id);
+      if (c) {
+        const ctx = c.getContext("2d");
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.restore();
+      }
     };
 
     window.guardarCartaFirmada = async () => {
@@ -987,9 +952,9 @@
         obsGenerales: document.getElementById("cartaObsGenerales").value,
         realizadoPor: state.config.realizadoPor,
         vistoBueno: state.config.vistoBueno,
-        firmaColaborador: sigPads.sigColaborador.toDataURL(),
-        firmaRealizado: sigPads.sigRealizado.toDataURL(),
-        firmaVoBo: sigPads.sigVoBo.toDataURL(),
+        firmaColaborador: document.getElementById("sigColaborador").toDataURL(),
+        firmaRealizado: document.getElementById("sigRealizado").toDataURL(),
+        firmaVoBo: document.getElementById("sigVoBo").toDataURL(),
         guardadoEn: new Date().toISOString()
       };
 
@@ -1017,24 +982,24 @@
 
       grid.innerHTML = items.map((c) => `
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2 text-xs">
-          <div class="flex justify-between items-center">
+          <div class="flex justify-between items-center gap-2">
             <span class="font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded">📁 ${c.departamento}</span>
             <span class="font-mono text-slate-500">${c.fechaServicio}</span>
           </div>
           <p class="font-bold text-slate-900 text-sm">${c.encargado} <span class="font-normal text-slate-500">(${c.puestoEncargado})</span></p>
           <p class="text-slate-600">${c.empresa} — ${c.ubicacion}</p>
           <p class="text-slate-700"><strong>Equipo:</strong> ${c.equipo}</p>
-          <div class="grid grid-cols-3 gap-1 pt-2 border-t text-center">
+          <div class="grid grid-cols-3 gap-1.5 pt-2 border-t text-center">
             <div>
-              <img src="${c.firmaColaborador}" alt="Firma colaborador" class="h-10 mx-auto object-contain border rounded bg-slate-50" />
+              <img src="${c.firmaColaborador}" alt="Firma colaborador" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
               <span class="text-[10px] text-slate-500">Encargado</span>
             </div>
             <div>
-              <img src="${c.firmaRealizado}" alt="Firma realizado" class="h-10 mx-auto object-contain border rounded bg-slate-50" />
+              <img src="${c.firmaRealizado}" alt="Firma realizado" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
               <span class="text-[10px] text-slate-500">Sistemas</span>
             </div>
             <div>
-              <img src="${c.firmaVoBo}" alt="Firma VoBo" class="h-10 mx-auto object-contain border rounded bg-slate-50" />
+              <img src="${c.firmaVoBo}" alt="Firma VoBo" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
               <span class="text-[10px] text-slate-500">Vo. Bo.</span>
             </div>
           </div>
@@ -1042,9 +1007,6 @@
       `).join("");
     };
 
-    // =========================================================================
-    // MODALES Y FORMULARIOS (PC, EMPRESA, DEPARTAMENTO, HORARIO/FIRMAS)
-    // =========================================================================
     window.openModal = (id) => {
       if (id === "modalHorario") {
         document.getElementById("cfgHoraInicio").value = state.config.horaInicio;
@@ -1065,7 +1027,6 @@
 
     window.openPcModal = (pcId = null) => {
       renderEmpresasSelect();
-      renderDeptosSelects();
       document.getElementById("pcForm").reset();
       if (pcId) {
         const pc = state.pcs.find((x) => x.id === pcId);
@@ -1111,7 +1072,7 @@
         depto,
         encargado: document.getElementById("pcEncargado").value.trim(),
         puestoEncargado: document.getElementById("pcPuestoEncargado").value.trim(),
-        subencargado: !permiteSubencargado(depto) ? "" : document.getElementById("pcSubencargado").value.trim(),
+        subencargado: (depto === "Almacén" || depto === "Calidad") ? "" : document.getElementById("pcSubencargado").value.trim(),
         tipo: document.getElementById("pcTipo").value.trim(),
         marca: document.getElementById("pcMarca").value.trim(),
         modelo: document.getElementById("pcModelo").value.trim(),
@@ -1142,20 +1103,6 @@
       closeModal("modalEmpresa");
     });
 
-    document.getElementById("deptoForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById("deptoNombre").value.trim();
-      const permiteSub = document.getElementById("deptoPermiteSub").checked;
-      const actuales = getDeptosList();
-      if (!actuales.some((d) => d.nombre.toLowerCase() === nombre.toLowerCase())) {
-        actuales.push({ nombre, permiteSub });
-        await setDoc(doc(db, "config", "general"), { ...state.config, departamentos: actuales }, { merge: true });
-      }
-      e.target.reset();
-      document.getElementById("deptoPermiteSub").checked = true;
-      closeModal("modalDepto");
-    });
-
     document.getElementById("horarioForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const updated = {
@@ -1180,7 +1127,9 @@
         b.classList.toggle("border-transparent", !active);
         b.classList.toggle("text-slate-300", !active);
       });
-      if (tabName === "carta") initSignaturePads();
+      if (tabName === "carta") {
+        requestAnimationFrame(() => initSignaturePads());
+      }
     };
   </script>
 </body>
