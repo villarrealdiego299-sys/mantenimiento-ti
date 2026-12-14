@@ -970,6 +970,16 @@
       switchTab("carpetas");
     };
 
+    // =========================================================================
+    // CANCELAR / ELIMINAR CARTA DE FIRMAS GUARDADA POR ERROR
+    // =========================================================================
+    window.cancelarCarta = async (cartaId) => {
+      const carta = state.cartas.find((c) => c.id === cartaId);
+      const desc = carta ? ` la carta de "${carta.encargado}" (${carta.fechaServicio})` : " esta carta firmada";
+      if (!confirm(`¿Cancelar y eliminar${desc} de la carpeta y la nube?`)) return;
+      await deleteDoc(doc(db, "cartas", cartaId));
+    };
+
     window.renderCarpetas = () => {
       const filterDepto = document.getElementById("carpetaDeptoFilter").value;
       const grid = document.getElementById("carpetasGrid");
@@ -981,27 +991,35 @@
       }
 
       grid.innerHTML = items.map((c) => `
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2 text-xs">
-          <div class="flex justify-between items-center gap-2">
-            <span class="font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded">📁 ${c.departamento}</span>
-            <span class="font-mono text-slate-500">${c.fechaServicio}</span>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3 text-xs">
+          <div class="space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <span class="font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded">📁 ${c.departamento}</span>
+              <span class="font-mono text-slate-500">${c.fechaServicio}</span>
+            </div>
+            <p class="font-bold text-slate-900 text-sm">${c.encargado} <span class="font-normal text-slate-500">(${c.puestoEncargado})</span></p>
+            <p class="text-slate-600">${c.empresa} — ${c.ubicacion}</p>
+            <p class="text-slate-700"><strong>Equipo:</strong> ${c.equipo}</p>
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t text-center">
+              <div>
+                <img src="${c.firmaColaborador}" alt="Firma colaborador" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
+                <span class="text-[10px] text-slate-500">Encargado</span>
+              </div>
+              <div>
+                <img src="${c.firmaRealizado}" alt="Firma realizado" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
+                <span class="text-[10px] text-slate-500">Sistemas</span>
+              </div>
+              <div>
+                <img src="${c.firmaVoBo}" alt="Firma VoBo" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
+                <span class="text-[10px] text-slate-500">Vo. Bo.</span>
+              </div>
+            </div>
           </div>
-          <p class="font-bold text-slate-900 text-sm">${c.encargado} <span class="font-normal text-slate-500">(${c.puestoEncargado})</span></p>
-          <p class="text-slate-600">${c.empresa} — ${c.ubicacion}</p>
-          <p class="text-slate-700"><strong>Equipo:</strong> ${c.equipo}</p>
-          <div class="grid grid-cols-3 gap-1.5 pt-2 border-t text-center">
-            <div>
-              <img src="${c.firmaColaborador}" alt="Firma colaborador" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
-              <span class="text-[10px] text-slate-500">Encargado</span>
-            </div>
-            <div>
-              <img src="${c.firmaRealizado}" alt="Firma realizado" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
-              <span class="text-[10px] text-slate-500">Sistemas</span>
-            </div>
-            <div>
-              <img src="${c.firmaVoBo}" alt="Firma VoBo" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
-              <span class="text-[10px] text-slate-500">Vo. Bo.</span>
-            </div>
+
+          <div class="pt-2 border-t flex justify-end">
+            <button type="button" onclick="cancelarCarta('${c.id}')" class="bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 border border-rose-200 font-semibold px-3 py-1.5 rounded-lg transition">
+              Cancelar carta
+            </button>
           </div>
         </div>
       `).join("");
