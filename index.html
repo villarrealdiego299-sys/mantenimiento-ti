@@ -712,6 +712,17 @@
       }).join("");
     };
 
+    // =========================================================================
+    // ELIMINAR FECHA ERRÓNEA DEL HISTORIAL DEL EQUIPO
+    // =========================================================================
+    window.eliminarFechaHistorial = async (pcId, fecha) => {
+      const pc = state.pcs.find((x) => x.id === pcId);
+      if (!pc || !Array.isArray(pc.historial)) return;
+      if (!confirm(`¿Eliminar la fecha "${fecha}" del historial de "${pc.encargado}"?`)) return;
+      const histActualizado = pc.historial.filter((f) => f !== fecha);
+      await setDoc(doc(db, "pcs", pcId), { ...pc, historial: histActualizado }, { merge: true });
+    };
+
     window.renderCalendario = () => {
       document.getElementById("calScheduleInfo").textContent =
         `Horario laboral configurado: ${state.config.horaInicio} a ${state.config.horaFin} · Equipos nuevos: 6 a 12 meses · Regulares: cada 6 meses.`;
@@ -721,7 +732,10 @@
       container.innerHTML = list.map((pc) => {
         const prox = getNextMaintenanceDate(pc);
         const histBadges = (pc.historial || []).map((f) =>
-          `<span class="inline-block text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mr-1 mb-1">✓ ${f}</span>`
+          `<span class="inline-flex items-center gap-1 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded mr-1 mb-1">
+            <span>✓ ${f}</span>
+            <button type="button" onclick="eliminarFechaHistorial('${pc.id}', '${f}')" title="Eliminar fecha errónea" aria-label="Eliminar fecha ${f}" class="text-rose-700 hover:text-rose-950 font-bold leading-none px-0.5">&times;</button>
+          </span>`
         ).join("");
 
         return `
@@ -971,12 +985,12 @@
     };
 
     // =========================================================================
-    // CANCELAR CARTA DE FIRMAS Y QUITAR SU FECHA DEL HISTORIAL DEL EQUIPO
+    // ELIMINAR CARTA DE FIRMAS Y QUITAR SU FECHA DEL HISTORIAL DEL EQUIPO
     // =========================================================================
     window.cancelarCarta = async (cartaId) => {
       const carta = state.cartas.find((c) => c.id === cartaId);
       const desc = carta ? ` la carta de "${carta.encargado}" (${carta.fechaServicio})` : " esta carta firmada";
-      if (!confirm(`¿Cancelar y eliminar${desc}? También se quitará esa fecha del historial del equipo.`)) return;
+      if (!confirm(`¿Eliminar${desc}? También se quitará esa fecha del historial del equipo.`)) return;
 
       await deleteDoc(doc(db, "cartas", cartaId));
 
@@ -1029,8 +1043,8 @@
           </div>
 
           <div class="pt-2 border-t flex justify-end">
-            <button type="button" onclick="cancelarCarta('${c.id}')" class="bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 border border-rose-200 font-semibold px-3 py-1.5 rounded-lg transition">
-              Cancelar carta
+            <button type="button" onclick="cancelarCarta('${c.id}')" class="bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+              Eliminar carta
             </button>
           </div>
         </div>
