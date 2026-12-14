@@ -971,13 +971,25 @@
     };
 
     // =========================================================================
-    // CANCELAR / ELIMINAR CARTA DE FIRMAS GUARDADA POR ERROR
+    // CANCELAR CARTA DE FIRMAS Y QUITAR SU FECHA DEL HISTORIAL DEL EQUIPO
     // =========================================================================
     window.cancelarCarta = async (cartaId) => {
       const carta = state.cartas.find((c) => c.id === cartaId);
       const desc = carta ? ` la carta de "${carta.encargado}" (${carta.fechaServicio})` : " esta carta firmada";
-      if (!confirm(`¿Cancelar y eliminar${desc} de la carpeta y la nube?`)) return;
+      if (!confirm(`¿Cancelar y eliminar${desc}? También se quitará esa fecha del historial del equipo.`)) return;
+
       await deleteDoc(doc(db, "cartas", cartaId));
+
+      if (carta && carta.pcId && carta.fechaServicio) {
+        const pc = state.pcs.find((x) => x.id === carta.pcId);
+        const otraCartaMismaFecha = state.cartas.some(
+          (c) => c.id !== cartaId && c.pcId === carta.pcId && c.fechaServicio === carta.fechaServicio
+        );
+        if (pc && Array.isArray(pc.historial) && !otraCartaMismaFecha) {
+          const histActualizado = pc.historial.filter((f) => f !== carta.fechaServicio);
+          await setDoc(doc(db, "pcs", pc.id), { ...pc, historial: histActualizado }, { merge: true });
+        }
+      }
     };
 
     window.renderCarpetas = () => {
