@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Sistema TI — Inventario, Mantenimientos y Responsivas</title>
+  <title>Sistema TI — Inventario y Mantenimientos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -64,7 +64,7 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Sistema TI · Inventario, Mantenimientos y Responsivas</h1>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Sistema TI · Inventario y Mantenimientos</h1>
             <span id="syncBadge" class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">
               ● Nube activa
             </span>
@@ -91,10 +91,10 @@
         </div>
       </div>
 
-      <!-- Navegación separada por paneles -->
+      <!-- Navegación -->
       <nav aria-label="Secciones principales" class="bg-slate-800 border-t border-slate-700">
         <div class="max-w-7xl mx-auto px-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-          <!-- Panel General / Inventario / Almacén -->
+          <!-- General / Inventario / Almacén -->
           <div class="flex items-center gap-1 overflow-x-auto">
             <span class="text-[10px] uppercase tracking-wider text-slate-400 px-2 hidden lg:inline">General:</span>
             <button type="button" data-tab="inventario" onclick="switchTab('inventario')" class="tab-btn py-2.5 px-3 border-b-2 border-blue-400 text-white font-medium whitespace-nowrap shrink-0">
@@ -105,7 +105,7 @@
             </button>
           </div>
 
-          <!-- Panel 1: Mantenimientos -->
+          <!-- Panel Mantenimientos -->
           <div class="flex items-center gap-1 overflow-x-auto bg-slate-900/50 rounded-t-lg px-1">
             <span class="text-[10px] uppercase tracking-wider text-amber-300 px-1.5 hidden xl:inline">Panel Mantenimientos:</span>
             <button type="button" data-tab="calendario" onclick="switchTab('calendario')" class="tab-btn py-2.5 px-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap shrink-0">
@@ -116,17 +116,6 @@
             </button>
             <button type="button" data-tab="carpetas" onclick="switchTab('carpetas')" class="tab-btn py-2.5 px-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap shrink-0">
               Carpetas Mant.
-            </button>
-          </div>
-
-          <!-- Panel 2: Entregas y Responsivas -->
-          <div class="flex items-center gap-1 overflow-x-auto bg-indigo-950/60 rounded-t-lg px-1">
-            <span class="text-[10px] uppercase tracking-wider text-indigo-300 px-1.5 hidden xl:inline">Panel Entregas:</span>
-            <button type="button" data-tab="responsiva" onclick="switchTab('responsiva')" class="tab-btn py-2.5 px-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap shrink-0">
-              Carta Responsiva
-            </button>
-            <button type="button" data-tab="carpetas-resp" onclick="switchTab('carpetas-resp')" class="tab-btn py-2.5 px-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap shrink-0">
-              Carpetas Responsivas
             </button>
           </div>
         </div>
@@ -144,11 +133,6 @@
             <select id="deptoFilter" onchange="renderInventario()" class="depto-select-filter border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm w-full sm:w-auto">
               <option value="TODOS">Todos los departamentos</option>
             </select>
-            <select id="respStatusFilter" onchange="renderInventario()" class="border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm w-full sm:w-auto">
-              <option value="TODAS">Responsiva: Todos</option>
-              <option value="FIRMADA">Con responsiva firmada</option>
-              <option value="PENDIENTE">Sin responsiva firmada</option>
-            </select>
           </div>
           <button type="button" onclick="openPcModal()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold px-4 py-2.5 sm:py-2 rounded-lg shrink-0">
             + Agregar Equipo
@@ -156,7 +140,7 @@
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full min-w-[1060px] text-left border-collapse text-xs">
+          <table class="w-full min-w-[980px] text-left border-collapse text-xs">
             <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
               <tr>
                 <th class="p-3">Empresa / Sede</th>
@@ -166,7 +150,6 @@
                 <th class="p-3">ESET / Office</th>
                 <th class="p-3">Respaldo / SAP</th>
                 <th class="p-3">AnyDesk</th>
-                <th class="p-3">Responsiva</th>
                 <th class="p-3">Próx. Mant.</th>
                 <th class="p-3 no-print">Acciones</th>
               </tr>
@@ -181,9 +164,9 @@
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
           <div>
             <h2 class="font-bold text-slate-900 text-sm sm:text-base">Almacén de Equipos Sin Designar</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Equipos disponibles o en resguardo sin usuario/encargado asignado. Puedes asignarlos y generar su responsiva.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Equipos disponibles o en resguardo sin usuario/encargado asignado.</p>
           </div>
-          <button type="button" onclick="openAlmacenModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
+          <button type="button" onclick="openAlmacenModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shrink-0">
             + Equipo a Almacén
           </button>
         </div>
@@ -366,233 +349,6 @@
         <div id="carpetasGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- PANEL ENTREGAS Y RESPONSIVAS: CARTA RESPONSIVA (FORMATO F-GG-04) -->
-      <section id="tab-responsiva" class="tab-panel hidden space-y-4">
-        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 font-semibold no-print">
-          PANEL DE ENTREGAS DE EQUIPO TECNOLÓGICO · FORMATO F-GG-04 (PCs, LAPTOS Y TELÉFONOS)
-        </div>
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 no-print">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
-            <label for="respPcLinkSelect" class="text-xs font-semibold text-slate-600 shrink-0">Enlazar con Inventario PC (opcional):</label>
-            <select id="respPcLinkSelect" onchange="cargarDatosDesdeInventarioEnResponsiva()" class="border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-sm w-full sm:min-w-[280px]">
-              <option value="">— Equipo libre / Teléfono / Captura manual —</option>
-            </select>
-          </div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <button type="button" onclick="guardarResponsivaFirmada()" class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold px-4 py-2.5 sm:py-2 rounded-lg">
-              Guardar Responsiva y Vincular PC
-            </button>
-            <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white text-sm font-semibold px-4 py-2.5 sm:py-2 rounded-lg">
-              Imprimir / PDF
-            </button>
-          </div>
-        </div>
-
-        <div id="responsivaContainer" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 print-sheet space-y-5 text-xs sm:text-sm">
-          <!-- Encabezado oficial F-GG-04 -->
-          <div class="border border-slate-300 rounded-lg overflow-hidden">
-            <div class="grid grid-cols-1 md:grid-cols-12 border-b border-slate-300 bg-slate-50">
-              <div class="md:col-span-3 p-3 border-b md:border-b-0 md:border-r border-slate-300 flex flex-col justify-center">
-                <div class="font-extrabold text-slate-900 tracking-wide">POLIMEROS TAPATIOS</div>
-                <div class="text-[11px] text-slate-600 mt-0.5">Departamento emisor: <strong>Gerencia</strong></div>
-                <div class="text-[11px] text-slate-600">Código: <strong>F-GG-04</strong> · Nivel: <strong>0</strong></div>
-              </div>
-              <div class="md:col-span-6 p-3 border-b md:border-b-0 md:border-r border-slate-300 flex flex-col items-center justify-center text-center">
-                <h2 class="text-sm sm:text-lg font-bold text-slate-900 uppercase">Formato de Entrega-Recepción de Equipo Tecnológico</h2>
-                <div class="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs">
-                  <label class="font-semibold">Empresa:</label>
-                  <select id="respEmpresa" onchange="syncRespUbicacion()" class="border border-slate-300 rounded px-2 py-1 bg-white font-medium"></select>
-                  <input id="respUbicacion" type="text" placeholder="Sede / Ubicación" class="border border-slate-300 rounded px-2 py-1 bg-white w-36" />
-                </div>
-              </div>
-              <div class="md:col-span-3 p-3 text-xs space-y-1">
-                <div><strong>Emisión:</strong> <span id="respEmision">Oct-2026</span></div>
-                <div><strong>Próx. revisión:</strong> <span id="respProxRev">Oct-2029</span></div>
-                <div class="pt-1">
-                  <label class="block font-semibold text-slate-700">Fecha Entrega:</label>
-                  <input id="respFechaEntrega" type="date" onchange="syncFechasFirmaResponsiva()" class="border border-slate-300 rounded px-2 py-1 bg-white w-full font-mono text-xs" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Datos del Colaborador -->
-            <div class="p-3.5 bg-white space-y-3">
-              <h3 class="font-bold text-slate-900 uppercase text-xs tracking-wide border-b pb-1">Datos del Colaborador (Responsable)</h3>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Completo:</label>
-                  <input id="respNombre" type="text" oninput="syncFirmaResponsableLabel()" placeholder="Nombre del colaborador" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Puesto:</label>
-                  <input id="respPuesto" type="text" oninput="syncFirmaResponsableLabel()" placeholder="Ej. Trafico / Analista" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Área / Dirección / Depto:</label>
-                  <select id="respDepto" class="depto-select-option w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"></select>
-                </div>
-              </div>
-              <p class="text-slate-700 leading-relaxed">
-                Por medio del presente, el área de Tecnologías de la Información (TI) de <strong id="respEmpresaTexto">Polímeros Tapatíos</strong> hace constar la entrega del equipo de cómputo, telefonía y/o accesorios que se describen a continuación al colaborador arriba mencionado, quien lo recibe para el desempeño exclusivo de sus funciones laborales.
-              </p>
-            </div>
-          </div>
-
-          <!-- 1. Descripción del Equipo Entregado -->
-          <div class="border border-slate-200 rounded-lg p-3.5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-slate-900">1. Descripción del Equipo Entregado</h3>
-              <div class="flex items-center gap-4 text-xs">
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="radio" name="respEstadoEquipo" id="respEstadoNuevo" value="Nuevo" checked class="w-4 h-4" />
-                  <span>Nuevo</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="radio" name="respEstadoEquipo" id="respEstadoUsado" value="Usado en buen estado" class="w-4 h-4" />
-                  <span>Usado en buen estado</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-[680px] border-collapse border border-slate-300 text-xs">
-                <thead class="bg-slate-100 text-slate-800">
-                  <tr>
-                    <th class="border border-slate-300 p-2">Categoría</th>
-                    <th class="border border-slate-300 p-2">Tipo de Equipo / Software</th>
-                    <th class="border border-slate-300 p-2">Marca</th>
-                    <th class="border border-slate-300 p-2">Modelo</th>
-                    <th class="border border-slate-300 p-2">Número de Serie</th>
-                    <th class="border border-slate-300 p-2">Número / Extensión</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="border border-slate-300 p-1.5">
-                      <select id="respCategoria" class="w-full border border-slate-200 rounded px-1.5 py-1 bg-white">
-                        <option value="Hardware">Hardware</option>
-                        <option value="Telefonía">Telefonía</option>
-                        <option value="Accesorio">Accesorio</option>
-                        <option value="Software">Software</option>
-                      </select>
-                    </td>
-                    <td class="border border-slate-300 p-1.5">
-                      <input id="respTipoEquipo" type="text" placeholder="LAPTOP / PC / Celular" class="w-full border border-slate-200 rounded px-1.5 py-1" />
-                    </td>
-                    <td class="border border-slate-300 p-1.5">
-                      <input id="respMarca" type="text" placeholder="Ej. Motorola / Dell / Lenovo" class="w-full border border-slate-200 rounded px-1.5 py-1" />
-                    </td>
-                    <td class="border border-slate-300 p-1.5">
-                      <input id="respModelo" type="text" placeholder="Ej. Moto G06 / Core i7" class="w-full border border-slate-200 rounded px-1.5 py-1" />
-                    </td>
-                    <td class="border border-slate-300 p-1.5">
-                      <input id="respSerie" type="text" placeholder="No. de Serie / IMEI" class="w-full border border-slate-200 rounded px-1.5 py-1" />
-                    </td>
-                    <td class="border border-slate-300 p-1.5">
-                      <input id="respNumExt" type="text" placeholder="Ej. 3338154394 / Ext. 102" class="w-full border border-slate-200 rounded px-1.5 py-1" />
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <label for="respObsEstado" class="block text-xs font-semibold text-slate-700 mb-1">Observaciones sobre el estado del equipo al momento de la entrega:</label>
-              <textarea id="respObsEstado" rows="2" placeholder="Ej. Equipo nuevo / Cargador y funda incluidos" class="w-full border border-slate-300 rounded-lg p-2 text-xs sm:text-sm"></textarea>
-            </div>
-          </div>
-
-          <!-- 2. Responsabilidades y 3. Cláusulas -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2 bg-slate-50/70">
-              <h3 class="font-bold text-slate-900">2. Responsabilidades del Colaborador</h3>
-              <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
-                <li><strong>Uso Adecuado:</strong> Utilizar el equipo y sus periféricos de manera cuidadosa, prudente y exclusivamente para actividades laborales asignadas.</li>
-                <li><strong>Cuidado y Conservación:</strong> Mantener el equipo en óptimas condiciones de funcionamiento y limpieza; reportar de inmediato fallas, daños o pérdida a Soporte Técnico.</li>
-                <li><strong>Seguridad Física y Lógica:</strong> Responsabilidad única por la seguridad física, contraseñas, bloqueo de sesión y políticas de seguridad de la información.</li>
-                <li><strong>Software No Autorizado:</strong> Prohibido instalar o usar software/aplicaciones sin autorización previa de TI o sin licencia.</li>
-                <li><strong>Confidencialidad y Devolución:</strong> La información generada/almacenada es confidencial y propiedad de la empresa; devolver el equipo y accesorios al término de la relación laboral o cuando se requiera.</li>
-              </ul>
-            </div>
-
-            <div class="border border-slate-200 rounded-lg p-3.5 space-y-2 bg-slate-50/70">
-              <h3 class="font-bold text-slate-900">3. Cláusulas</h3>
-              <p class="text-xs text-slate-700 leading-relaxed">
-                <strong>1. No Transferencia:</strong> El equipo es intransferible. El colaborador es el único autorizado para su uso y no podrá prestarlo, cederlo o transferirlo a ninguna otra persona, interna o externa, sin autorización expresa y por escrito del departamento de TI.
-              </p>
-              <div class="pt-2">
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Notas adicionales de entrega / accesorios:</label>
-                <textarea id="respNotasExtra" rows="3" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-white"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. Firmas de Conformidad -->
-          <div class="border border-slate-200 rounded-lg p-3.5 space-y-3">
-            <h3 class="font-bold text-slate-900">4. Firmas de Conformidad</h3>
-            <p class="text-xs text-slate-600">Al firmar el presente documento, ambas partes manifiestan su total acuerdo con los términos y condiciones aquí establecidos.</p>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <!-- Recibí de conformidad -->
-              <div class="border border-slate-200 rounded-lg p-3 text-center space-y-1.5">
-                <p class="text-xs font-bold text-slate-800">Recibí de conformidad</p>
-                <p id="respFirmaRecibiNombre" class="text-xs font-semibold text-slate-900">—</p>
-                <p id="respFirmaRecibiPuesto" class="text-[11px] text-slate-500">—</p>
-                <canvas id="sigRespRecibi" class="sig-pad"></canvas>
-                <button type="button" onclick="clearSig('sigRespRecibi')" class="text-xs text-slate-500 hover:text-slate-800 underline no-print">Limpiar firma</button>
-                <div class="pt-1 text-left">
-                  <label class="text-[11px] text-slate-600">Fecha:</label>
-                  <input id="respFechaRecibi" type="date" class="w-full border border-slate-300 rounded px-2 py-0.5 text-xs font-mono" />
-                </div>
-              </div>
-
-              <!-- Entregado por -->
-              <div class="border border-slate-200 rounded-lg p-3 text-center space-y-1.5">
-                <p class="text-xs font-bold text-slate-800">Entregado por</p>
-                <p id="respFirmaEntregadoNombre" class="text-xs font-semibold text-slate-900">—</p>
-                <p class="text-[11px] text-slate-500">Tecnologías de la Información</p>
-                <canvas id="sigRespEntregado" class="sig-pad"></canvas>
-                <button type="button" onclick="clearSig('sigRespEntregado')" class="text-xs text-slate-500 hover:text-slate-800 underline no-print">Limpiar firma</button>
-                <div class="pt-1 text-left">
-                  <label class="text-[11px] text-slate-600">Fecha:</label>
-                  <input id="respFechaEntregado" type="date" class="w-full border border-slate-300 rounded px-2 py-0.5 text-xs font-mono" />
-                </div>
-              </div>
-
-              <!-- Visto Bueno (Vo.Bo.) -->
-              <div class="border border-slate-200 rounded-lg p-3 text-center space-y-1.5">
-                <p class="text-xs font-bold text-slate-800">Visto Bueno (Vo.Bo.)</p>
-                <p id="respFirmaVoBoNombre" class="text-xs font-semibold text-slate-900">—</p>
-                <p class="text-[11px] text-slate-500">Gerencia de TI</p>
-                <canvas id="sigRespVoBo" class="sig-pad"></canvas>
-                <button type="button" onclick="clearSig('sigRespVoBo')" class="text-xs text-slate-500 hover:text-slate-800 underline no-print">Limpiar firma</button>
-                <div class="pt-1 text-left">
-                  <label class="text-[11px] text-slate-600">Fecha:</label>
-                  <input id="respFechaVoBo" type="date" class="w-full border border-slate-300 rounded px-2 py-0.5 text-xs font-mono" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PANEL ENTREGAS Y RESPONSIVAS: CARPETAS DE RESPONSIVAS -->
-      <section id="tab-carpetas-resp" class="tab-panel hidden space-y-4">
-        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 font-semibold">
-          PANEL DE ENTREGAS · CARPETAS DE RESPONSIVAS FIRMADAS
-        </div>
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 class="font-bold text-slate-900 text-sm sm:text-base">Cartas Responsivas Guardadas por Área / Departamento</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Vinculadas automáticamente con el inventario cuando corresponden a un equipo registrado.</p>
-          </div>
-          <select id="carpetaRespDeptoFilter" onchange="renderCarpetasResponsivas()" class="depto-select-filter border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm w-full sm:w-auto">
-            <option value="TODOS">Todos los departamentos</option>
-          </select>
-        </div>
-        <div id="carpetasRespGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-      </section>
-
     </main>
   </div>
 
@@ -646,7 +402,7 @@
           <input id="pcSO" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
 
-        <!-- Campos solicitados: ESET, Office activado, Respaldo, SAP, AnyDesk -->
+        <!-- Campos de software y control remoto -->
         <div>
           <label class="block text-xs font-semibold mb-1">Antivirus ESET</label>
           <select id="pcEset" class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm">
@@ -720,7 +476,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Tipo de equipo</label>
-          <input id="almTipo" type="text" required placeholder="LAPTOP / PC / Mini PC / Celular" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="almTipo" type="text" required placeholder="LAPTOP / PC / Mini PC" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Marca</label>
@@ -740,11 +496,11 @@
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-semibold mb-1">Observaciones / Estado en almacén</label>
-          <input id="almObs" type="text" placeholder="Ej. Listo para entrega / Falta cargador" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="almObs" type="text" placeholder="Ej. En resguardo / Falta cargador" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modalAlmacen')" class="px-4 py-2 rounded-lg border">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Guardar en Almacén</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">Guardar en Almacén</button>
         </div>
       </form>
     </div>
@@ -813,7 +569,7 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">Realizado / Entregado por (Nombre y puesto)</label>
+          <label class="block text-xs font-semibold mb-1">Realizado por (Nombre y puesto)</label>
           <input id="cfgRealizadoPor" type="text" required class="w-full border rounded-lg px-3 py-2 sm:py-1.5 text-base sm:text-sm" />
         </div>
         <div>
@@ -874,47 +630,45 @@
     };
 
     const INITIAL_PCS = [
-      { id: "pc-1", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "13th Gen Intel Core i7-13620H", so: "Windows 11 Version 24h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-05", obs: "", historial: ["2026-01-05"] },
-      { id: "pc-2", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Jennifer Esmeralda Aviña Miramontes (Coordinadora de Recursos Humanos)", tipo: "PC", marca: "Biostar", modelo: "AMD PRO A4-3350B APU with Radeon R4 Graphics", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-05", obs: "", historial: ["2026-01-05", "2026-07-06"] },
-      { id: "pc-3", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Jennifer Esmeralda Aviña Miramontes (Coordinadora de Recursos Humanos)", tipo: "LAPTOP", marca: "Asus", modelo: "13th Gen Intel Core i5-13420H", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: true, mesesNuevo: 6, fechaBase: "2026-10-26", obs: "", historial: ["2026-10-26"] },
-      { id: "pc-4", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Edgar Garcia Marquez (Generalista de Recursos Humanos)", tipo: "PC", marca: "Actek", modelo: "AMD PRO A4-3350B APU with Radeon R4 Graphics", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-12", obs: "", historial: ["2026-01-12", "2026-07-13", "2026-10-26"] },
-      { id: "pc-5", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "David Alejandro Salazar Velázquez (Becario de Recursos Humanos)", tipo: "PC", marca: "Actek", modelo: "AMD A8-9600 Radeon R7 3.1 GHz", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-12", obs: "", historial: ["2026-01-12", "2026-07-13"] },
-      { id: "pc-6", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Moises Emmanuel Millares Jasso (Auxiliar de Sistemas)", tipo: "Mini PC", marca: "Dell", modelo: "Intel Core i7-14700T", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
-      { id: "pc-7", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Moises Emmanuel Millares Jasso (Auxiliar de Sistemas)", tipo: "LAPTOP", marca: "Dell", modelo: "12th Gen Intel Core i7-12800", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
-      { id: "pc-8", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Diego Salvador Villarreal López (Becario de Sistemas)", tipo: "LAPTOP", marca: "Asus", modelo: "Intel Celeron CPU N3350 @1.10 GHz", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
-      { id: "pc-9", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Edgar Javier Alvarez Valle", puestoEncargado: "Ingeniero Junior", subencargado: "", tipo: "LAPTOP", marca: "Dell", modelo: "13th Gen Intel Core i5-1334U", so: "Windows 11 Version 24h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "", historial: ["2026-01-26", "2026-07-27"] },
-      { id: "pc-10", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Edgar Javier Alvarez Valle", puestoEncargado: "Ingeniero Junior", subencargado: "", tipo: "Mini PC", marca: "Lenovo", modelo: "AMD Ryzen 5 Pro 8500G w/ Radeon 740M", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "", historial: ["2026-01-26", "2026-07-27"] },
-      { id: "pc-11", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Ingrid Alondra Ponce Moya", puestoEncargado: "Químico de documentación", subencargado: "", tipo: "PC", marca: "Samsung", modelo: "Intel Core i3-4150 CPU @ 3.50 GHz", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "Hace sonidos raros (Ventilador)", historial: ["2026-01-26", "2026-07-27"] },
-      { id: "pc-12", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Karla Montserrat Gomez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "PC", marca: "Actek", modelo: "Intel Celeron J4125 CPU @2.00 GHz", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-02", obs: "", historial: ["2026-02-02", "2026-08-03"] },
-      { id: "pc-13", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Karla Montserrat Gomez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "LAPTOP", marca: "Asus", modelo: "11th Gen Intel Core i5-1135G7 @2.40 GHz", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-02", obs: "", historial: ["2026-02-02", "2026-08-03"] },
-      { id: "pc-14", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "", tipo: "PC", marca: "Lenovo", modelo: "13th Gen Intel Core i3-13100", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: true, mesesNuevo: 6, fechaBase: "2026-10-26", obs: "", historial: ["2026-10-26"] },
-      { id: "pc-15", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "PC Producción", tipo: "PC", marca: "HP", modelo: "12th Gen Intel Core i3-12100", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-09", obs: "Funciones algo básicas", historial: ["2026-02-09", "2026-08-10"] },
-      { id: "pc-16", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Dirección General", encargado: "Jose Alejandro Pinto Preciado", puestoEncargado: "Director de Operaciones", subencargado: "", tipo: "PC", marca: "Lenovo", modelo: "13th Gen Intel Core i7-13700", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-16", obs: "", historial: ["2026-02-16", "2026-08-17"] },
-      { id: "pc-17", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "HP", modelo: "13th Gen Intel Core i5-13500", so: "Windows 11 Version 25H3", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-16", obs: "", historial: ["2026-02-16", "2026-08-17"] },
-      { id: "pc-18", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "Gigabyte Technology", modelo: "AMD Ryzen 3 3200G with Radeon Vega Graphics", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "Equipo Libre / Auxiliar Administrativo", historial: ["2026-02-23", "2026-08-24"] },
-      { id: "pc-19", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Maria Elena Regin Torres", puestoEncargado: "Coordinador de Almacén y Logística", subencargado: "", tipo: "LAPTOP", marca: "Dell", modelo: "13th Gen Intel Core i5-1334U", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: true, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "", historial: ["2026-02-23", "2026-08-24"] },
-      { id: "pc-20", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Maria Elena Regin Torres", puestoEncargado: "Coordinador de Almacén y Logística", subencargado: "", tipo: "PC", marca: "HP", modelo: "12th Gen Intel Core i7-12700", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "", historial: ["2026-02-23", "2026-08-24"] },
-      { id: "pc-21", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "Ensamblada", modelo: "AMD Ryzen 5 5600 with Radeon Graphics", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-03-02", obs: "Auxiliar de Inventarios (Tania Karina Garcia Davila)", historial: ["2026-03-02", "2026-09-07"] },
-      { id: "pc-22", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "Intel Core 7 240H", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "Jefe de Tráfico (Oscar Gabriel Barragan Velazquez)", historial: ["2026-02-23", "2026-08-24"] },
-      { id: "pc-23", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Mantenimiento", encargado: "Silvio Hernandez Morales", puestoEncargado: "Líder de Moldes", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "Intel Core i3-1005G1 CPU @ 1.20 GHz", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "No tiene tornillos", historial: ["2026-01-19", "2026-07-20"] },
-      { id: "pc-24", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "María De La Paz Carolina Alvarez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "LAPTOP", marca: "HP", modelo: "12th Gen Intel Core i5-12350", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "Le dura poco la batería", historial: ["2026-01-19", "2026-07-20"] },
-      { id: "pc-25", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "CAMARAS PRODUCCIÓN", tipo: "PC", marca: "Micro-Star", modelo: "12th Gen Intel Core i3-1215U", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-09", obs: "Cámaras Producción", historial: ["2026-02-09", "2026-08-10"] },
-      { id: "pc-26", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "Mini PC", marca: "Hyundai", modelo: "Intel Celeron N4020 CPU @ 1.10 GHz", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", tieneResponsivaFirmada: false, esNuevo: false, mesesNuevo: 6, fechaBase: "2026-03-02", obs: "Cámaras Almacén", historial: ["2026-03-02", "2026-09-07"] }
+      { id: "pc-1", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "13th Gen Intel Core i7-13620H", so: "Windows 11 Version 24h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-05", obs: "", historial: ["2026-01-05"] },
+      { id: "pc-2", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Jennifer Esmeralda Aviña Miramontes (Coordinadora de Recursos Humanos)", tipo: "PC", marca: "Biostar", modelo: "AMD PRO A4-3350B APU with Radeon R4 Graphics", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-05", obs: "", historial: ["2026-01-05", "2026-07-06"] },
+      { id: "pc-3", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Jennifer Esmeralda Aviña Miramontes (Coordinadora de Recursos Humanos)", tipo: "LAPTOP", marca: "Asus", modelo: "13th Gen Intel Core i5-13420H", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-10-26", obs: "", historial: ["2026-10-26"] },
+      { id: "pc-4", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "Edgar Garcia Marquez (Generalista de Recursos Humanos)", tipo: "PC", marca: "Actek", modelo: "AMD PRO A4-3350B APU with Radeon R4 Graphics", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-12", obs: "", historial: ["2026-01-12", "2026-07-13", "2026-10-26"] },
+      { id: "pc-5", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Recursos Humanos", encargado: "Erick Gabriel Martinez Rodela", puestoEncargado: "Jefe de Recursos Humanos", subencargado: "David Alejandro Salazar Velázquez (Becario de Recursos Humanos)", tipo: "PC", marca: "Actek", modelo: "AMD A8-9600 Radeon R7 3.1 GHz", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-12", obs: "", historial: ["2026-01-12", "2026-07-13"] },
+      { id: "pc-6", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Moises Emmanuel Millares Jasso (Auxiliar de Sistemas)", tipo: "Mini PC", marca: "Dell", modelo: "Intel Core i7-14700T", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-7", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Moises Emmanuel Millares Jasso (Auxiliar de Sistemas)", tipo: "LAPTOP", marca: "Dell", modelo: "12th Gen Intel Core i7-12800", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-8", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Sistemas", encargado: "Oswaldo Javier Aldrete Sustayta", puestoEncargado: "Gerente de Tecnologías de la Información", subencargado: "Diego Salvador Villarreal López (Becario de Sistemas)", tipo: "LAPTOP", marca: "Asus", modelo: "Intel Celeron CPU N3350 @1.10 GHz", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-9", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Edgar Javier Alvarez Valle", puestoEncargado: "Ingeniero Junior", subencargado: "", tipo: "LAPTOP", marca: "Dell", modelo: "13th Gen Intel Core i5-1334U", so: "Windows 11 Version 24h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "", historial: ["2026-01-26", "2026-07-27"] },
+      { id: "pc-10", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Edgar Javier Alvarez Valle", puestoEncargado: "Ingeniero Junior", subencargado: "", tipo: "Mini PC", marca: "Lenovo", modelo: "AMD Ryzen 5 Pro 8500G w/ Radeon 740M", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "", historial: ["2026-01-26", "2026-07-27"] },
+      { id: "pc-11", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Ingrid Alondra Ponce Moya", puestoEncargado: "Químico de documentación", subencargado: "", tipo: "PC", marca: "Samsung", modelo: "Intel Core i3-4150 CPU @ 3.50 GHz", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-26", obs: "Hace sonidos raros (Ventilador)", historial: ["2026-01-26", "2026-07-27"] },
+      { id: "pc-12", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Karla Montserrat Gomez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "PC", marca: "Actek", modelo: "Intel Celeron J4125 CPU @2.00 GHz", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-02", obs: "", historial: ["2026-02-02", "2026-08-03"] },
+      { id: "pc-13", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "Karla Montserrat Gomez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "LAPTOP", marca: "Asus", modelo: "11th Gen Intel Core i5-1135G7 @2.40 GHz", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-02", obs: "", historial: ["2026-02-02", "2026-08-03"] },
+      { id: "pc-14", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "", tipo: "PC", marca: "Lenovo", modelo: "13th Gen Intel Core i3-13100", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-10-26", obs: "", historial: ["2026-10-26"] },
+      { id: "pc-15", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "PC Producción", tipo: "PC", marca: "HP", modelo: "12th Gen Intel Core i3-12100", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-09", obs: "Funciones algo básicas", historial: ["2026-02-09", "2026-08-10"] },
+      { id: "pc-16", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Dirección General", encargado: "Jose Alejandro Pinto Preciado", puestoEncargado: "Director de Operaciones", subencargado: "", tipo: "PC", marca: "Lenovo", modelo: "13th Gen Intel Core i7-13700", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-16", obs: "", historial: ["2026-02-16", "2026-08-17"] },
+      { id: "pc-17", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "HP", modelo: "13th Gen Intel Core i5-13500", so: "Windows 11 Version 25H3", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-16", obs: "", historial: ["2026-02-16", "2026-08-17"] },
+      { id: "pc-18", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "Gigabyte Technology", modelo: "AMD Ryzen 3 3200G with Radeon Vega Graphics", so: "Windows 10 Version 22h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "Equipo Libre / Auxiliar Administrativo", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-19", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Maria Elena Regin Torres", puestoEncargado: "Coordinador de Almacén y Logística", subencargado: "", tipo: "LAPTOP", marca: "Dell", modelo: "13th Gen Intel Core i5-1334U", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: true, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-20", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Maria Elena Regin Torres", puestoEncargado: "Coordinador de Almacén y Logística", subencargado: "", tipo: "PC", marca: "HP", modelo: "12th Gen Intel Core i7-12700", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-21", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "PC", marca: "Ensamblada", modelo: "AMD Ryzen 5 5600 with Radeon Graphics", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-03-02", obs: "Auxiliar de Inventarios (Tania Karina Garcia Davila)", historial: ["2026-03-02", "2026-09-07"] },
+      { id: "pc-22", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "Intel Core 7 240H", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-23", obs: "Jefe de Tráfico (Oscar Gabriel Barragan Velazquez)", historial: ["2026-02-23", "2026-08-24"] },
+      { id: "pc-23", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Mantenimiento", encargado: "Silvio Hernandez Morales", puestoEncargado: "Líder de Moldes", subencargado: "", tipo: "LAPTOP", marca: "Lenovo", modelo: "Intel Core i3-1005G1 CPU @ 1.20 GHz", so: "Windows 11 Version 25H2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "No tiene tornillos", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-24", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Calidad", encargado: "María De La Paz Carolina Alvarez Morales", puestoEncargado: "Inspector de calidad", subencargado: "", tipo: "LAPTOP", marca: "HP", modelo: "12th Gen Intel Core i5-12350", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-01-19", obs: "Le dura poco la batería", historial: ["2026-01-19", "2026-07-20"] },
+      { id: "pc-25", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Producción", encargado: "Jesus Armando Alvarez Rivera", puestoEncargado: "Jefe de Producción", subencargado: "CAMARAS PRODUCCIÓN", tipo: "PC", marca: "Micro-Star", modelo: "12th Gen Intel Core i3-1215U", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-02-09", obs: "Cámaras Producción", historial: ["2026-02-09", "2026-08-10"] },
+      { id: "pc-26", empresa: "Polímeros Tapatíos", ubicacion: "Calle 3", depto: "Almacén", encargado: "Mariana Lerena Pinto", puestoEncargado: "Coordinador de Almacén", subencargado: "", tipo: "Mini PC", marca: "Hyundai", modelo: "Intel Celeron N4020 CPU @ 1.10 GHz", so: "Windows 11 Version 25h2", eset: "Sí", officeActivado: "Sí", respaldo: "No", sap: "No", anydesk: "", esNuevo: false, mesesNuevo: 6, fechaBase: "2026-03-02", obs: "Cámaras Almacén", historial: ["2026-03-02", "2026-09-07"] }
     ];
 
     let state = {
       config: { ...INITIAL_CONFIG },
       pcs: [],
       almacen: [],
-      cartas: [],
-      responsivas: []
+      cartas: []
     };
 
     let unsubConfig = null;
     let unsubPcs = null;
     let unsubAlmacen = null;
     let unsubCartas = null;
-    let unsubResponsivas = null;
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -932,7 +686,7 @@
     });
 
     window.logoutUser = async () => {
-      [unsubConfig, unsubPcs, unsubAlmacen, unsubCartas, unsubResponsivas].forEach((u) => u && u());
+      [unsubConfig, unsubPcs, unsubAlmacen, unsubCartas].forEach((u) => u && u());
       await signOut(auth);
     };
 
@@ -944,11 +698,6 @@
         await seedInitialDataIfEmpty();
         startRealtimeListeners();
         initSignaturePads();
-        const hoy = new Date().toISOString().slice(0, 10);
-        if (!document.getElementById("respFechaEntrega").value) {
-          document.getElementById("respFechaEntrega").value = hoy;
-          syncFechasFirmaResponsiva();
-        }
       } else {
         document.getElementById("appScreen").classList.add("hidden");
         document.getElementById("authScreen").classList.remove("hidden");
@@ -996,12 +745,6 @@
         state.cartas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderCarpetas();
       });
-
-      unsubResponsivas = onSnapshot(collection(db, "responsivas"), (snap) => {
-        state.responsivas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderCarpetasResponsivas();
-        renderInventario();
-      });
     }
 
     function addMonthsISO(dateStr, monthsToAdd) {
@@ -1031,11 +774,8 @@
       renderAlmacen();
       renderCalendario();
       renderCartaSelect();
-      renderResponsivaPcSelect();
       renderCarpetas();
-      renderCarpetasResponsivas();
       updateFirmaLabels();
-      syncFirmaResponsableLabel();
     }
 
     function renderEmpresasSelect() {
@@ -1054,15 +794,6 @@
 
       const almEmpSel = document.getElementById("almEmpresa");
       almEmpSel.innerHTML = state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
-
-      const respEmpSel = document.getElementById("respEmpresa");
-      const prevRespEmp = respEmpSel.value;
-      respEmpSel.innerHTML = state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
-      if (prevRespEmp && [...respEmpSel.options].some((o) => o.value === prevRespEmp)) {
-        respEmpSel.value = prevRespEmp;
-      } else {
-        syncRespUbicacion();
-      }
     }
 
     function renderDeptosSelects() {
@@ -1088,13 +819,6 @@
       if (found) document.getElementById("pcUbicacion").value = found.ubicacion;
     };
 
-    window.syncRespUbicacion = () => {
-      const empName = document.getElementById("respEmpresa").value;
-      const found = state.config.empresas.find((e) => e.nombre === empName);
-      if (found) document.getElementById("respUbicacion").value = found.ubicacion;
-      document.getElementById("respEmpresaTexto").textContent = empName || "Polímeros Tapatíos";
-    };
-
     window.toggleSubencargado = () => {
       const depto = document.getElementById("pcDepto").value;
       const box = document.getElementById("subencargadoBox");
@@ -1111,23 +835,14 @@
       document.getElementById("periodoNuevoBox").classList.toggle("hidden", !esNuevo);
     };
 
-    function pcTieneResponsiva(pc) {
-      if (pc.tieneResponsivaFirmada) return true;
-      return state.responsivas.some((r) => r.pcId === pc.id);
-    }
-
     function getFilteredPcs() {
       const emp = document.getElementById("empresaFilter").value;
       const depto = document.getElementById("deptoFilter").value;
-      const respFilter = document.getElementById("respStatusFilter").value;
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
 
       return state.pcs.filter((pc) => {
         if (emp !== "TODAS" && pc.empresa !== emp) return false;
         if (depto !== "TODOS" && pc.depto !== depto) return false;
-        const firmada = pcTieneResponsiva(pc);
-        if (respFilter === "FIRMADA" && !firmada) return false;
-        if (respFilter === "PENDIENTE" && firmada) return false;
         if (!q) return true;
         return [
           pc.empresa, pc.ubicacion, pc.depto, pc.encargado,
@@ -1155,10 +870,6 @@
         const subTxt = (pc.depto === "Almacén" || pc.depto === "Calidad")
           ? ""
           : (pc.subencargado ? `<br><span class="text-slate-500">Opera: ${pc.subencargado}</span>` : "");
-        const firmada = pcTieneResponsiva(pc);
-        const respBadge = firmada
-          ? `<span class="inline-block bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-semibold">✓ Firmada</span>`
-          : `<span class="inline-block bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded">Pendiente</span>`;
 
         return `
           <tr class="hover:bg-slate-50 align-top">
@@ -1169,12 +880,10 @@
             <td class="p-3 whitespace-nowrap">ESET: ${badgeSiNo(pc.eset, true)}<br><span class="inline-block mt-1">Office: ${badgeSiNo(pc.officeActivado, true)}</span></td>
             <td class="p-3 whitespace-nowrap">Resp.: ${badgeSiNo(pc.respaldo, false)}<br><span class="inline-block mt-1">SAP: ${badgeSiNo(pc.sap, false)}</span></td>
             <td class="p-3 font-mono whitespace-nowrap">${pc.anydesk || "<span class='text-slate-400'>—</span>"}</td>
-            <td class="p-3 whitespace-nowrap">${respBadge}</td>
             <td class="p-3 font-mono whitespace-nowrap">${prox}</td>
             <td class="p-3 no-print space-y-1 whitespace-nowrap">
               <button type="button" onclick="openPcModal('${pc.id}')" class="block text-blue-600 hover:underline font-medium">Editar</button>
               <button type="button" onclick="irACarta('${pc.id}')" class="block text-emerald-700 hover:underline font-medium">Carta Mant.</button>
-              <button type="button" onclick="irAResponsiva('${pc.id}')" class="block text-indigo-700 hover:underline font-medium">Responsiva</button>
               <button type="button" onclick="deletePc('${pc.id}')" class="block text-rose-600 hover:underline">Eliminar</button>
             </td>
           </tr>
@@ -1214,24 +923,6 @@
       await deleteDoc(doc(db, "almacen_sin_asignar", id));
     };
 
-    window.asignarDesdeAlmacenAResponsiva = (almId) => {
-      const item = state.almacen.find((a) => a.id === almId);
-      if (!item) return;
-      switchTab("responsiva");
-      document.getElementById("respPcLinkSelect").value = "";
-      document.getElementById("respEmpresa").value = item.empresa;
-      syncRespUbicacion();
-      document.getElementById("respCategoria").value = item.tipo.toLowerCase().includes("cel") || item.tipo.toLowerCase().includes("tel") ? "Telefonía" : "Hardware";
-      document.getElementById("respTipoEquipo").value = item.tipo;
-      document.getElementById("respMarca").value = item.marca;
-      document.getElementById("respModelo").value = item.modelo;
-      document.getElementById("respSerie").value = item.so || "";
-      document.getElementById("respObsEstado").value = item.obs || "Equipo asignado desde almacén sin designar";
-      document.getElementById("respNombre").value = "";
-      document.getElementById("respPuesto").value = "";
-      syncFirmaResponsableLabel();
-    };
-
     window.renderAlmacen = () => {
       const grid = document.getElementById("almacenGrid");
       const empFilter = document.getElementById("empresaFilter").value;
@@ -1246,7 +937,7 @@
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3 text-xs">
           <div class="space-y-1.5">
             <div class="flex justify-between items-center">
-              <span class="bg-indigo-50 text-indigo-700 font-bold px-2.5 py-0.5 rounded">Sin asignar · ${a.empresa}</span>
+              <span class="bg-slate-100 text-slate-800 font-bold px-2.5 py-0.5 rounded">Sin asignar · ${a.empresa}</span>
               <span class="font-semibold text-slate-700">${a.tipo}</span>
             </div>
             <p class="font-bold text-slate-900 text-sm">${a.marca} ${a.modelo}</p>
@@ -1254,10 +945,7 @@
             ${a.anydesk ? `<p class="text-slate-600 font-mono">AnyDesk: ${a.anydesk}</p>` : ""}
             ${a.obs ? `<p class="text-amber-800 bg-amber-50 p-2 rounded border border-amber-200">${a.obs}</p>` : ""}
           </div>
-          <div class="pt-2 border-t flex items-center justify-between gap-2">
-            <button type="button" onclick="asignarDesdeAlmacenAResponsiva('${a.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-              Asignar y Firmar Responsiva
-            </button>
+          <div class="pt-2 border-t flex justify-end">
             <button type="button" onclick="eliminarDeAlmacen('${a.id}')" class="text-rose-600 hover:underline font-medium">
               Eliminar
             </button>
@@ -1421,7 +1109,7 @@
     }
 
     function initSignaturePads() {
-      ["sigColaborador", "sigRealizado", "sigVoBo", "sigRespRecibi", "sigRespEntregado", "sigRespVoBo"].forEach((id) => {
+      ["sigColaborador", "sigRealizado", "sigVoBo"].forEach((id) => {
         const canvas = document.getElementById(id);
         if (!canvas) return;
         resizeCanvasPreserveDrawing(canvas);
@@ -1470,7 +1158,7 @@
     }
 
     window.addEventListener("resize", () => {
-      ["sigColaborador", "sigRealizado", "sigVoBo", "sigRespRecibi", "sigRespEntregado", "sigRespVoBo"].forEach((id) => {
+      ["sigColaborador", "sigRealizado", "sigVoBo"].forEach((id) => {
         const c = document.getElementById(id);
         if (c) resizeCanvasPreserveDrawing(c);
       });
@@ -1609,192 +1297,6 @@
     };
 
     // =========================================================================
-    // CARTA RESPONSIVA (FORMATO F-GG-04) Y ENLACE CON INVENTARIO
-    // =========================================================================
-    function renderResponsivaPcSelect() {
-      const sel = document.getElementById("respPcLinkSelect");
-      const prev = sel.value;
-      sel.innerHTML = `<option value="">— Equipo libre / Teléfono / Captura manual —</option>` +
-        state.pcs.map((pc) =>
-          `<option value="${pc.id}">${pc.encargado} — ${pc.tipo} (${pc.marca} ${pc.modelo} · ${pc.depto})</option>`
-        ).join("");
-      if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
-    }
-
-    window.irAResponsiva = (pcId) => {
-      switchTab("responsiva");
-      const sel = document.getElementById("respPcLinkSelect");
-      sel.value = pcId;
-      cargarDatosDesdeInventarioEnResponsiva();
-    };
-
-    window.cargarDatosDesdeInventarioEnResponsiva = () => {
-      const pcId = document.getElementById("respPcLinkSelect").value;
-      if (!pcId) return;
-      const pc = state.pcs.find((x) => x.id === pcId);
-      if (!pc) return;
-
-      document.getElementById("respEmpresa").value = pc.empresa;
-      syncRespUbicacion();
-      document.getElementById("respNombre").value = pc.subencargado || pc.encargado || "";
-      document.getElementById("respPuesto").value = pc.puestoEncargado || "";
-      if ([...document.getElementById("respDepto").options].some((o) => o.value === pc.depto)) {
-        document.getElementById("respDepto").value = pc.depto;
-      }
-      document.getElementById("respCategoria").value = "Hardware";
-      document.getElementById("respTipoEquipo").value = pc.tipo || "";
-      document.getElementById("respMarca").value = pc.marca || "";
-      document.getElementById("respModelo").value = pc.modelo || "";
-      document.getElementById("respObsEstado").value = pc.obs || "";
-      syncFirmaResponsableLabel();
-    };
-
-    window.syncFechasFirmaResponsiva = () => {
-      const f = document.getElementById("respFechaEntrega").value;
-      if (!f) return;
-      document.getElementById("respFechaRecibi").value = f;
-      document.getElementById("respFechaEntregado").value = f;
-      document.getElementById("respFechaVoBo").value = f;
-    };
-
-    function syncFirmaResponsableLabel() {
-      const nombre = document.getElementById("respNombre").value.trim() || "—";
-      const puesto = document.getElementById("respPuesto").value.trim() || "—";
-      document.getElementById("respFirmaRecibiNombre").textContent = nombre;
-      document.getElementById("respFirmaRecibiPuesto").textContent = puesto;
-      document.getElementById("respFirmaEntregadoNombre").textContent = state.config.realizadoPor;
-      document.getElementById("respFirmaVoBoNombre").textContent = state.config.vistoBueno;
-    }
-
-    window.guardarResponsivaFirmada = async () => {
-      const pcId = document.getElementById("respPcLinkSelect").value || null;
-      const nombre = document.getElementById("respNombre").value.trim();
-      const tipoEquipo = document.getElementById("respTipoEquipo").value.trim();
-      if (!nombre || !tipoEquipo) {
-        alert("Completa al menos el Nombre del colaborador y el Tipo de equipo.");
-        return;
-      }
-
-      const respId = `resp-${Date.now()}`;
-      const estadoEquipo = document.getElementById("respEstadoNuevo").checked ? "Nuevo" : "Usado en buen estado";
-      const fechaEntrega = document.getElementById("respFechaEntrega").value || new Date().toISOString().slice(0, 10);
-
-      const record = {
-        id: respId,
-        codigoFormato: "F-GG-04",
-        pcId,
-        empresa: document.getElementById("respEmpresa").value,
-        ubicacion: document.getElementById("respUbicacion").value.trim(),
-        departamento: document.getElementById("respDepto").value,
-        fechaEntrega,
-        nombre,
-        puesto: document.getElementById("respPuesto").value.trim(),
-        estadoEquipo,
-        categoria: document.getElementById("respCategoria").value,
-        tipoEquipo,
-        marca: document.getElementById("respMarca").value.trim(),
-        modelo: document.getElementById("respModelo").value.trim(),
-        serie: document.getElementById("respSerie").value.trim(),
-        numExt: document.getElementById("respNumExt").value.trim(),
-        obsEstado: document.getElementById("respObsEstado").value.trim(),
-        notasExtra: document.getElementById("respNotasExtra").value.trim(),
-        entregadoPor: state.config.realizadoPor,
-        vistoBueno: state.config.vistoBueno,
-        fechaRecibi: document.getElementById("respFechaRecibi").value || fechaEntrega,
-        fechaEntregado: document.getElementById("respFechaEntregado").value || fechaEntrega,
-        fechaVoBo: document.getElementById("respFechaVoBo").value || fechaEntrega,
-        firmaRecibi: document.getElementById("sigRespRecibi").toDataURL(),
-        firmaEntregado: document.getElementById("sigRespEntregado").toDataURL(),
-        firmaVoBo: document.getElementById("sigRespVoBo").toDataURL(),
-        guardadoEn: new Date().toISOString()
-      };
-
-      await setDoc(doc(db, "responsivas", respId), record);
-
-      if (pcId) {
-        const pc = state.pcs.find((x) => x.id === pcId);
-        if (pc) {
-          await setDoc(doc(db, "pcs", pcId), {
-            ...pc,
-            tieneResponsivaFirmada: true,
-            ultimaResponsivaId: respId,
-            fechaResponsiva: fechaEntrega
-          }, { merge: true });
-        }
-      }
-
-      alert("Responsiva F-GG-04 guardada en carpeta y enlazada con el inventario.");
-      switchTab("carpetas-resp");
-    };
-
-    window.eliminarResponsiva = async (respId) => {
-      const resp = state.responsivas.find((r) => r.id === respId);
-      if (!confirm(`¿Eliminar la responsiva de "${resp?.nombre || "este registro"}"?`)) return;
-
-      await deleteDoc(doc(db, "responsivas", respId));
-
-      if (resp?.pcId) {
-        const quedanOtras = state.responsivas.some((r) => r.id !== respId && r.pcId === resp.pcId);
-        const pc = state.pcs.find((x) => x.id === resp.pcId);
-        if (pc && !quedanOtras) {
-          await setDoc(doc(db, "pcs", pc.id), {
-            ...pc,
-            tieneResponsivaFirmada: false
-          }, { merge: true });
-        }
-      }
-    };
-
-    window.renderCarpetasResponsivas = () => {
-      const filterDepto = document.getElementById("carpetaRespDeptoFilter").value;
-      const grid = document.getElementById("carpetasRespGrid");
-      const items = state.responsivas.filter((r) => filterDepto === "TODOS" || r.departamento === filterDepto);
-
-      if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">No hay cartas responsivas guardadas en este filtro todavía.</div>`;
-        return;
-      }
-
-      grid.innerHTML = items.map((r) => `
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3 text-xs">
-          <div class="space-y-2">
-            <div class="flex justify-between items-center gap-2">
-              <span class="font-bold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded">📁 ${r.departamento} · ${r.codigoFormato || "F-GG-04"}</span>
-              <span class="font-mono text-slate-500">${r.fechaEntrega}</span>
-            </div>
-            <p class="font-bold text-slate-900 text-sm">${r.nombre} <span class="font-normal text-slate-500">(${r.puesto || "Colaborador"})</span></p>
-            <p class="text-slate-600">${r.empresa} — ${r.ubicacion || ""}</p>
-            <p class="text-slate-700"><strong>Equipo:</strong> [${r.categoria}] ${r.tipoEquipo} · ${r.marca} ${r.modelo} (${r.estadoEquipo})</p>
-            ${r.serie || r.numExt ? `<p class="text-slate-600 font-mono">${r.serie ? `Serie: ${r.serie}` : ""} ${r.numExt ? `· Tel/Ext: ${r.numExt}` : ""}</p>` : ""}
-            <p class="text-[11px] font-semibold ${r.pcId ? "text-emerald-700" : "text-slate-500"}">
-              ${r.pcId ? "✓ Enlazada al Inventario PC" : "Registro independiente / Teléfono"}
-            </p>
-            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t text-center">
-              <div>
-                <img src="${r.firmaRecibi}" alt="Firma Recibí" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
-                <span class="text-[10px] text-slate-500">Recibí</span>
-              </div>
-              <div>
-                <img src="${r.firmaEntregado}" alt="Firma Entregó" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
-                <span class="text-[10px] text-slate-500">Entregó</span>
-              </div>
-              <div>
-                <img src="${r.firmaVoBo}" alt="Firma VoBo" class="h-11 w-full mx-auto object-contain border rounded bg-slate-50" />
-                <span class="text-[10px] text-slate-500">Vo. Bo.</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-2 border-t flex justify-end">
-            <button type="button" onclick="eliminarResponsiva('${r.id}')" class="bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-semibold px-3 py-1.5 rounded-lg transition">
-              Eliminar responsiva
-            </button>
-          </div>
-        </div>
-      `).join("");
-    };
-
-    // =========================================================================
     // MODALES Y FORMULARIOS
     // =========================================================================
     window.openModal = (id) => {
@@ -1878,7 +1380,6 @@
         respaldo: document.getElementById("pcRespaldo").value,
         sap: document.getElementById("pcSap").value,
         anydesk: document.getElementById("pcAnydesk").value.trim(),
-        tieneResponsivaFirmada: prevPc?.tieneResponsivaFirmada || false,
         esNuevo: document.getElementById("pcEsNuevo").value === "si",
         mesesNuevo: Number(document.getElementById("pcMesesNuevo").value || 6),
         fechaBase: document.getElementById("pcFechaBase").value,
@@ -1940,7 +1441,7 @@
         b.classList.toggle("border-transparent", !active);
         b.classList.toggle("text-slate-300", !active);
       });
-      if (tabName === "carta" || tabName === "responsiva") {
+      if (tabName === "carta") {
         requestAnimationFrame(() => initSignaturePads());
       }
     };
