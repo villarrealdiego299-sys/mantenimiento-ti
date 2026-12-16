@@ -73,7 +73,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
-          <select id="empresaFilter" class="flex-1 sm:flex-initial min-w-[145px] bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 sm:py-1.5 text-white text-sm sm:text-xs">
+          <select id="empresaFilter" onchange="onEmpresaFilterChange()" class="flex-1 sm:flex-initial min-w-[145px] bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 sm:py-1.5 text-white text-sm sm:text-xs">
             <option value="TODAS">Todas las empresas</option>
           </select>
           <button type="button" onclick="openModal('modalEmpresa')" class="bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap">
@@ -670,6 +670,20 @@
     let unsubAlmacen = null;
     let unsubCartas = null;
 
+    function normalizeText(val) {
+      return String(val || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    window.onEmpresaFilterChange = () => {
+      renderInventario();
+      renderCalendario();
+      renderAlmacen();
+    };
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("loginEmail").value.trim();
@@ -781,19 +795,29 @@
     function renderEmpresasSelect() {
       const filterSel = document.getElementById("empresaFilter");
       const currentFilter = filterSel.value;
+      const empresasConfig = Array.isArray(state.config.empresas) ? state.config.empresas : INITIAL_CONFIG.empresas;
+      const empresasDePcs = state.pcs.map((p) => p.empresa).filter(Boolean);
+      const listaNombres = [...new Set([...empresasConfig.map((e) => e.nombre), ...empresasDePcs])];
+
       filterSel.innerHTML = `<option value="TODAS">Todas las empresas</option>` +
-        state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre} (${e.ubicacion})</option>`).join("");
-      if ([...filterSel.options].some((o) => o.value === currentFilter)) {
-        filterSel.value = currentFilter;
+        listaNombres.map((nombre) => {
+          const found = empresasConfig.find((e) => normalizeText(e.nombre) === normalizeText(nombre));
+          const label = found ? `${found.nombre} (${found.ubicacion})` : nombre;
+          return `<option value="${nombre}">${label}</option>`;
+        }).join("");
+
+      if (currentFilter && [...filterSel.options].some((o) => normalizeText(o.value) === normalizeText(currentFilter))) {
+        const match = [...filterSel.options].find((o) => normalizeText(o.value) === normalizeText(currentFilter));
+        filterSel.value = match.value;
       }
 
       const pcEmpSel = document.getElementById("pcEmpresa");
       const prevPcEmp = pcEmpSel.value;
-      pcEmpSel.innerHTML = state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
+      pcEmpSel.innerHTML = empresasConfig.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
       if (prevPcEmp && [...pcEmpSel.options].some((o) => o.value === prevPcEmp)) pcEmpSel.value = prevPcEmp;
 
       const almEmpSel = document.getElementById("almEmpresa");
-      almEmpSel.innerHTML = state.config.empresas.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
+      almEmpSel.innerHTML = empresasConfig.map((e) => `<option value="${e.nombre}">${e.nombre}</option>`).join("");
     }
 
     function renderDeptosSelects() {
@@ -838,17 +862,17 @@
     function getFilteredPcs() {
       const emp = document.getElementById("empresaFilter").value;
       const depto = document.getElementById("deptoFilter").value;
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const q = normalizeText(document.getElementById("searchInput").value);
 
       return state.pcs.filter((pc) => {
-        if (emp !== "TODAS" && pc.empresa !== emp) return false;
-        if (depto !== "TODOS" && pc.depto !== depto) return false;
+        if (emp !== "TODAS" && normalizeText(pc.empresa) !== normalizeText(emp)) return false;
+        if (depto !== "TODOS" && normalizeText(pc.depto) !== normalizeText(depto)) return false;
         if (!q) return true;
         return [
           pc.empresa, pc.ubicacion, pc.depto, pc.encargado,
           pc.subencargado, pc.tipo, pc.marca, pc.modelo, pc.so,
           pc.anydesk, pc.eset, pc.officeActivado, pc.respaldo, pc.sap, pc.obs
-        ].some((v) => String(v || "").toLowerCase().includes(q));
+        ].some((v) => normalizeText(v).includes(q));
       });
     }
 
@@ -865,6 +889,10 @@
     window.renderInventario = () => {
       const tbody = document.getElementById("inventarioBody");
       const list = getFilteredPcs();
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">No hay equipos que coincidan con el filtro seleccionado.</td></tr>`;
+        return;
+      }
       tbody.innerHTML = list.map((pc) => {
         const prox = getNextMaintenanceDate(pc);
         const subTxt = (pc.depto === "Almacén" || pc.depto === "Calidad")
@@ -926,7 +954,7 @@
     window.renderAlmacen = () => {
       const grid = document.getElementById("almacenGrid");
       const empFilter = document.getElementById("empresaFilter").value;
-      const items = state.almacen.filter((a) => empFilter === "TODAS" || a.empresa === empFilter);
+      const items = state.almacen.filter((a) => empFilter === "TODAS" || normalizeText(a.empresa) === normalizeText(empFilter));
 
       if (!items.length) {
         grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">No hay equipos en almacén sin asignar para este filtro.</div>`;
@@ -971,6 +999,10 @@
 
       const container = document.getElementById("calendarioList");
       const list = getFilteredPcs();
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">No hay mantenimientos programados para la empresa seleccionada.</div>`;
+        return;
+      }
       container.innerHTML = list.map((pc) => {
         const prox = getNextMaintenanceDate(pc);
         const histBadges = (pc.historial || []).map((f) =>
